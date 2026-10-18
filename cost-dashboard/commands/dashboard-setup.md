@@ -20,19 +20,23 @@ Wire the status line script into the user's `statusLine` setting.
    - If another status line is configured, show it to the user and ask before
      replacing it. Never overwrite one without explicit confirmation.
 
-4. Set `statusLine` to the **absolute** path, not a variable:
+4. Copy `<plugin root>/scripts/launcher.mjs` to
+   `~/.claude/cost-dashboard-launcher.mjs` (respecting `CLAUDE_CONFIG_DIR`),
+   overwriting any earlier copy, and point `statusLine` at that fixed path:
 
 ```json
 "statusLine": {
   "type": "command",
-  "command": "node \"<plugin root>/scripts/statusline.mjs\""
+  "command": "node \"<claude dir>/cost-dashboard-launcher.mjs\""
 }
 ```
 
-   `${CLAUDE_PLUGIN_ROOT}` is expanded for hooks, and a status line is not a
-   hook, so writing the literal path is what reliably works. The trade-off is
-   that a marketplace install lives under a versioned directory: tell the user
-   to re-run `/dashboard-setup` after updating the plugin.
+   The launcher finds the newest installed version of this plugin and runs it.
+   Two things make that worth the extra file. `${CLAUDE_PLUGIN_ROOT}` is
+   expanded for hooks and not for a status line, so it cannot be used here. And
+   a marketplace install lives under a versioned directory, so a literal path
+   into it stops working the moment the plugin updates. The launcher never
+   moves, so this setting is written once.
 
 5. Verify the script runs before reporting success. Build the test payload with
    a tool that quotes JSON properly rather than interpolating a shell variable,
@@ -40,18 +44,22 @@ Wire the status line script into the user's `statusLine` setting.
 
 ```bash
 node -e 'console.log(JSON.stringify({cwd:process.cwd(),model:{display_name:"test"}}))' \
-  | node "<plugin root>/scripts/statusline.mjs"
+  | node "<claude dir>/cost-dashboard-launcher.mjs"
 ```
 
-   Three gauge rows and an inventory column mean it works.
+   Three gauge rows and an inventory column mean it works. If it prints
+   `not installed`, the launcher could not find the plugin cache: fall back to
+   writing the absolute path of `<plugin root>/scripts/statusline.mjs`, and
+   tell the user it will need re-running after each update.
 
 6. Tell the user to open a new session: `statusLine` is read at startup.
 
 ## Uninstall
 
 Delete the `statusLine` key from `~/.claude/settings.json`, or restore the
-previous value if one was replaced during setup. The plugin writes nothing else
-outside that key, apart from the optional config file below.
+previous value if one was replaced during setup, and delete
+`~/.claude/cost-dashboard-launcher.mjs`. Those two, plus the optional config
+file below, are everything this plugin writes outside its own directory.
 
 ## Configuration
 

@@ -54,8 +54,14 @@ not.
 
 `/dashboard-setup` writes the `statusLine` key in your settings, asking first if
 you already have one. Open a new session afterwards: that setting is read at
-startup. Re-run it after updating the plugin, since a marketplace install lives
-under a versioned directory.
+startup.
+
+It also installs a small launcher at `~/.claude/cost-dashboard-launcher.mjs`,
+and points the setting there rather than into the plugin directory. A
+marketplace install lives under a versioned path, so writing that path straight
+into your settings would break the status line on the next update. The launcher
+resolves the newest installed version on each render, which means you run
+`/dashboard-setup` once and never again.
 
 Needs Node 18 or newer, which Claude Code already requires.
 
@@ -107,7 +113,8 @@ stands behind.
 /plugin uninstall cost-dashboard@koderspa
 ```
 
-Then remove the `statusLine` key from `~/.claude/settings.json`, and
+Then remove the `statusLine` key from `~/.claude/settings.json`, delete
+`~/.claude/cost-dashboard-launcher.mjs`, and delete
 `~/.claude/cost-dashboard.json` if you created one. Nothing else is written.
 
 ## License
