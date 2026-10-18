@@ -1,7 +1,7 @@
 {
   "name": "cost-dashboard",
   "displayName": "Status Dashboard",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "Context, rate-limit and inventory gauges in the Claude Code status line. Three aligned bars that colour by level, the skills/MCP/plugins your session actually loaded, plus model, effort, cache hit ratio, working directory and git state. Reads only what Claude Code reports and what it can count on disk: no transcript parsing, no spend estimates, no cache, constant cost per render.",
   "author": {
     "name": "Koder SpA",

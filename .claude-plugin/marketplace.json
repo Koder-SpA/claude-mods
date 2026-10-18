@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "Claude Code mods by Koder SpA",
-    "version": "2.1.0"
+    "version": "2.1.1"
   },
   "plugins": [
     {
       "name": "cost-dashboard",
       "source": "./cost-dashboard",
       "description": "Context, rate-limit and inventory gauges in the Claude Code status line. Reads only what Claude Code reports; no transcript parsing and no spend estimates.",
-      "version": "2.1.0",
+      "version": "2.1.1",
       "category": "observability",
       "keywords": [
         "statusline",

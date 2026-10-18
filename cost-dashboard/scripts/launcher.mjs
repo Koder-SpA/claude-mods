@@ -13,6 +13,21 @@ import { pathToFileURL } from "node:url";
 const CLAUDE_DIR = process.env.CLAUDE_CONFIG_DIR || path.join(os.homedir(), ".claude");
 const PLUGIN = path.join(CLAUDE_DIR, "plugins", "cache", "koderspa", "cost-dashboard");
 
+// What the user actually installed. A `marketplace update` downloads a newer
+// version into the cache before `plugin update` adopts it, and running that
+// one would be running code nobody chose.
+function installed() {
+  try {
+    const file = path.join(CLAUDE_DIR, "plugins", "installed_plugins.json");
+    const data = JSON.parse(fs.readFileSync(file, "utf8"));
+    const records = data.plugins?.["cost-dashboard@koderspa"];
+    if (Array.isArray(records) && records.length) return records[0].version || null;
+  } catch {
+    // fall through to the cache
+  }
+  return null;
+}
+
 // Highest version wins, compared number by number so 2.10.0 beats 2.9.0.
 function newest(dir) {
   let entries;
@@ -36,7 +51,13 @@ function newest(dir) {
   return versions.length ? versions[versions.length - 1] : null;
 }
 
-const version = newest(PLUGIN);
+function resolve() {
+  const chosen = installed();
+  if (chosen && fs.existsSync(path.join(PLUGIN, chosen))) return chosen;
+  return newest(PLUGIN);
+}
+
+const version = resolve();
 const target = version && path.join(PLUGIN, version, "scripts", "statusline.mjs");
 
 if (!target || !fs.existsSync(target)) {
