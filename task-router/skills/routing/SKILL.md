@@ -49,9 +49,10 @@ This outranks delegation. The cheapest worker is still more expensive than `rg`.
 ## Delegation is not free
 
 A worker pays a fixed startup cost before it does any work: its system prompt and the
-schemas for every tool it can use. Measured on this mod's own smoke test, a `scout` run
-that made two tool calls and returned four lines of output burned about 30k tokens in
-the worker's window.
+schemas for every tool it can use. On one unpublished measurement of this plugin's own
+`scout`, a run that made two tool calls and returned four lines of output cost about
+30k tokens inside the worker's window. Treat it as an order of magnitude, not a
+constant: it moves with the tools a worker is given.
 
 So the question is not "is this a search?" but:
 

@@ -60,7 +60,7 @@ The config always wins over detection.
 
 | Agent | For |
 |---|---|
-| `scout` | locate, find usages, map structure, grep logs |
+| `scout` | locate, find usages, map structure (read-only: no shell) |
 | `extractor` | extract fields, classify, summarise one source |
 | `mechanic` | mechanical edits from a complete spec |
 | `builder` | implement one scoped task from an approved plan |
@@ -88,9 +88,21 @@ you are at 94% on one model, it is not.
 ## What it does not do
 
 - No proxy, no gateway, no third-party providers, no API keys. Your auth is untouched.
-- No network calls. Detection reads one local file.
+- No network calls. Detection reads your plugin config and your account file, takes one field from it, and touches nothing else.
 - No enforcement. No tool call is ever blocked or counted.
 
-## Licence
+## Prior art
+
+The idea of a roster of cheap worker agents with a verification-first escalation
+rule comes from [frugal](https://github.com/ThomasLangbroek/frugal) by Thomas
+Langbroek, and from [model-router](https://github.com/danweinerdev/claude-model-router)
+by Daniel Weiner, which builds on it. Both are MIT.
+
+This plugin shares no code with either: it was written from scratch, in another
+language, and it answers a different question — what your plan makes expensive,
+rather than what a token costs. The debt is to the idea, and it is worth saying
+out loud.
+
+## License
 
 MIT. See [LICENSE](./LICENSE).

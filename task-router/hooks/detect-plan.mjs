@@ -59,21 +59,35 @@ function readJson(file) {
 
 function detectPlan() {
   const override = readJson(CONFIG_FILE);
-  if (override && PRESETS[override.plan]) {
+  if (override && Object.hasOwn(PRESETS, override.plan)) {
     return { plan: override.plan, source: "config" };
   }
+
+  let sawAccount = false;
   for (const file of ACCOUNT_FILES) {
     const account = readJson(file);
+    if (!account) continue;
+    sawAccount = true;
+    const oauth = account.oauthAccount;
     const tier =
-      account?.oauthAccount?.organizationRateLimitTier ||
-      account?.oauthAccount?.userRateLimitTier ||
-      "";
+      (oauth && (oauth.organizationRateLimitTier || oauth.userRateLimitTier)) || "";
     if (!tier) continue;
     const t = String(tier).toLowerCase();
-    if (t.includes("max")) return { plan: "max", source: tier };
-    if (t.includes("team") || t.includes("enterprise")) return { plan: "max", source: tier };
+    if (t.includes("max") || t.includes("team") || t.includes("enterprise")) {
+      return { plan: "max", source: tier };
+    }
     if (t.includes("pro")) return { plan: "pro", source: tier };
     return { plan: "api", source: tier };
+  }
+
+  // Billing by the token rather than by subscription: no OAuth account, and a
+  // key in the environment or a helper that fetches one. Assuming Max here
+  // would hand an Opus builder to the one person paying per token for it.
+  if (process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN) {
+    return { plan: "api", source: "an API key in the environment" };
+  }
+  if (sawAccount) {
+    return { plan: "api", source: "an account file with no subscription" };
   }
   return { plan: null, source: null };
 }

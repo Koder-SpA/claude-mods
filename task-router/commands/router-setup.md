@@ -4,9 +4,20 @@ description: Detect or pin the Claude plan that task-router routes for
 
 Set up task-router for this machine.
 
-1. Read `oauthAccount.organizationRateLimitTier` (falling back to `userRateLimitTier`)
-   from `~/.claude.json`, or from `$CLAUDE_CONFIG_DIR/.claude.json` when that variable
-   is set. Report the raw value and which preset it maps to:
+1. Extract the tier with a command, and never open the account file with the Read
+   tool. `~/.claude.json` also holds the account email, organisation identifiers, the
+   directory history of every project on this machine, and user-scoped MCP server
+   entries that may carry tokens. Reading it would put all of that into the
+   conversation and the transcript. Run this instead:
+
+   ```bash
+   node -e 'const fs=require("fs"),os=require("os"),p=require("path");
+   const f=p.join(process.env.CLAUDE_CONFIG_DIR||os.homedir(),".claude.json");
+   let a={};try{a=JSON.parse(fs.readFileSync(f,"utf8")).oauthAccount||{}}catch{}
+   console.log(a.organizationRateLimitTier||a.userRateLimitTier||"")'
+   ```
+
+   Report the raw value and which preset it maps to:
    - contains `max`, `team` or `enterprise` -> `max`
    - contains `pro` -> `pro`
    - anything else -> `api`
