@@ -201,16 +201,23 @@ function pctBar(pct, width) {
 
 // One row per gauge, all with the same label width, bar width and number width,
 // so the three stack into a column the eye can compare without reading.
+// `pct` null means the reading has not arrived yet: the row keeps its place
+// with an empty bar and a dash, so the dashboard does not change shape between
+// the first render of a session and the next.
 function gaugeRow(label, pct, detail) {
-  const p = Math.round(Math.max(0, Math.min(100, pct ?? 0)));
-  const bar = pctBar(p, CONFIG.barWidth.context);
-  const num = String(p).padStart(3);
+  const known = typeof pct === "number" && Number.isFinite(pct);
+  const p = known ? Math.round(Math.max(0, Math.min(100, pct))) : 0;
+  const width = CONFIG.barWidth.context;
+  const bar = known ? pctBar(p, width) : `${GRAY}${"░".repeat(width)}${RESET}`;
+  const num = known ? `${String(p).padStart(3)}%` : "   –";
   const tail = detail ? `   ${GRAY}${detail}${RESET}` : "";
-  return `${DIM}${label.padEnd(4)}${RESET}${bar}  ${BOLD}${num}%${RESET}${tail}`;
+  return `${DIM}${label.padEnd(4)}${RESET}${bar}  ${BOLD}${num}${RESET}${tail}`;
 }
 
 function contextBar(ctx) {
-  if (!ctx) return "";
+  if (!ctx || typeof ctx.used_percentage !== "number") {
+    return gaugeRow("ctx", null, "");
+  }
 
   const size = ctx.context_window_size || 0;
   const pct = Math.round(
@@ -445,21 +452,25 @@ function fmtClock() {
   return `${BOLD}${BRIGHT}🕐 ${String(h).padStart(2, "0")}:${mm} ${ampm}${RESET}`;
 }
 
+// Both rows always, whether or not the limits have been reported yet.
 function limitRows(rateLimits) {
-  if (!rateLimits) return [];
-  const rows = [];
-  if (rateLimits.five_hour) {
-    rows.push(
-      gaugeRow("5h", rateLimits.five_hour.used_percentage, `↻ ${fmtDuration(rateLimits.five_hour.resets_at)}`)
-    );
-  }
-  if (rateLimits.seven_day) {
-    // The absolute reset time and the countdown are the same fact twice; keep
-    // the countdown, which is the one that answers "do I need to slow down".
-    const detail = `↻ ${fmtCountdownDH(rateLimits.seven_day.resets_at)}`;
-    rows.push(gaugeRow("7d", rateLimits.seven_day.used_percentage, detail));
-  }
-  return rows;
+  const five = rateLimits && rateLimits.five_hour;
+  const seven = rateLimits && rateLimits.seven_day;
+
+  // The absolute reset time and the countdown are the same fact twice; keep
+  // the countdown, which is the one that answers "do I need to slow down".
+  return [
+    gaugeRow(
+      "5h",
+      five ? five.used_percentage : null,
+      five ? `↻ ${fmtDuration(five.resets_at)}` : ""
+    ),
+    gaugeRow(
+      "7d",
+      seven ? seven.used_percentage : null,
+      seven ? `↻ ${fmtCountdownDH(seven.resets_at)}` : ""
+    ),
+  ];
 }
 
 function main() {

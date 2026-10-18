@@ -13,7 +13,7 @@
       "name": "cost-dashboard",
       "source": "./cost-dashboard",
       "description": "Real-time token, cost, context and rate-limit dashboard in the Claude Code statusline.",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "category": "observability",
       "keywords": [
         "statusline",
