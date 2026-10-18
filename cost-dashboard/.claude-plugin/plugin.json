@@ -1,8 +1,8 @@
 {
   "name": "cost-dashboard",
-  "displayName": "Cost Dashboard",
-  "version": "1.1.1",
-  "description": "Real-time token, cost, context and rate-limit dashboard in the Claude Code statusline. Aggregates every session transcript: current session, today and all-time spend, context usage bar, 5h and weekly plan limits, cache hit ratio, active model and effort, skill/MCP/plugin counts and git status.",
+  "displayName": "Status Dashboard",
+  "version": "2.0.0",
+  "description": "Context, rate-limit and inventory gauges in the Claude Code status line. Three aligned bars that colour by level, the skills/MCP/plugins your session actually loaded, plus model, effort, cache hit ratio, working directory and git state. Reads only what Claude Code reports and what it can count on disk: no transcript parsing, no spend estimates, no cache, constant cost per render.",
   "author": {
     "name": "Koder SpA",
     "url": "https://koderspa.com"
@@ -12,11 +12,10 @@
   "license": "MIT",
   "keywords": [
     "statusline",
-    "cost",
-    "tokens",
-    "usage",
-    "observability",
+    "context",
     "rate-limits",
-    "dashboard"
+    "observability",
+    "dashboard",
+    "gauges"
   ]
 }

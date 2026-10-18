@@ -6,28 +6,29 @@
   },
   "metadata": {
     "description": "Claude Code mods by Koder SpA",
-    "version": "1.1.0"
+    "version": "2.0.0"
   },
   "plugins": [
     {
       "name": "cost-dashboard",
       "source": "./cost-dashboard",
-      "description": "Real-time token, cost, context and rate-limit dashboard in the Claude Code statusline.",
-      "version": "1.1.1",
+      "description": "Context, rate-limit and inventory gauges in the Claude Code status line. Reads only what Claude Code reports; no transcript parsing and no spend estimates.",
+      "version": "2.0.0",
       "category": "observability",
       "keywords": [
         "statusline",
-        "cost",
-        "tokens",
-        "usage",
-        "rate-limits"
+        "context",
+        "rate-limits",
+        "observability",
+        "dashboard",
+        "gauges"
       ]
     },
     {
       "name": "task-router",
       "source": "./task-router",
       "description": "Delegates each sub-task to the right model and effort for your Claude plan. Detects Max, Pro or API and routes accordingly.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "category": "productivity",
       "keywords": [
         "router",
