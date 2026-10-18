@@ -13,7 +13,12 @@ import { execFileSync } from "node:child_process";
 
 const HOME = os.homedir();
 const CLAUDE_DIR = process.env.CLAUDE_CONFIG_DIR || path.join(HOME, ".claude");
-const CONFIG_FILE = path.join(CLAUDE_DIR, "cost-dashboard.json");
+// The plugin was called cost-dashboard until 3.0.0; keep reading that file so
+// an existing configuration survives the rename.
+const CONFIG_FILES = [
+  path.join(CLAUDE_DIR, "statusline.json"),
+  path.join(CLAUDE_DIR, "cost-dashboard.json"),
+];
 
 const DEFAULT_CONFIG = {
   locale: "en",
@@ -41,15 +46,18 @@ const LABELS = {
 
 function loadConfig() {
   let user = {};
-  try {
-    const parsed = JSON.parse(fs.readFileSync(CONFIG_FILE, "utf8"));
-    // A file holding null, a list or a string parses fine and would then throw
-    // on every property read below.
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-      user = parsed;
+  for (const file of CONFIG_FILES) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(file, "utf8"));
+      // A file holding null, a list or a string parses fine and would then
+      // throw on every property read below.
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        user = parsed;
+        break;
+      }
+    } catch {
+      // missing or unreadable: try the next, then fall back to defaults
     }
-  } catch {
-    // no config, or an unreadable one: defaults
   }
   return {
     ...DEFAULT_CONFIG,

@@ -1,8 +1,8 @@
 ---
-description: Install (or remove) the dashboard status line in your Claude Code settings
+description: Install (or remove) the status line in your Claude Code settings
 ---
 
-# Dashboard — setup
+# Status line — setup
 
 Wire the status line script into the user's `statusLine` setting.
 
@@ -21,13 +21,13 @@ Wire the status line script into the user's `statusLine` setting.
      replacing it. Never overwrite one without explicit confirmation.
 
 4. Copy `<plugin root>/scripts/launcher.mjs` to
-   `~/.claude/cost-dashboard-launcher.mjs` (respecting `CLAUDE_CONFIG_DIR`),
+   `~/.claude/statusline-launcher.mjs` (respecting `CLAUDE_CONFIG_DIR`),
    overwriting any earlier copy, and point `statusLine` at that fixed path:
 
 ```json
 "statusLine": {
   "type": "command",
-  "command": "node \"<claude dir>/cost-dashboard-launcher.mjs\""
+  "command": "node \"<claude dir>/statusline-launcher.mjs\""
 }
 ```
 
@@ -44,7 +44,7 @@ Wire the status line script into the user's `statusLine` setting.
 
 ```bash
 node -e 'console.log(JSON.stringify({cwd:process.cwd(),model:{display_name:"test"}}))' \
-  | node "<claude dir>/cost-dashboard-launcher.mjs"
+  | node "<claude dir>/statusline-launcher.mjs"
 ```
 
    Three gauge rows and an inventory column mean it works. If it prints
@@ -58,12 +58,12 @@ node -e 'console.log(JSON.stringify({cwd:process.cwd(),model:{display_name:"test
 
 Delete the `statusLine` key from `~/.claude/settings.json`, or restore the
 previous value if one was replaced during setup, and delete
-`~/.claude/cost-dashboard-launcher.mjs`. Those two, plus the optional config
+`~/.claude/statusline-launcher.mjs`. Those two, plus the optional config
 file below, are everything this plugin writes outside its own directory.
 
 ## Configuration
 
-Optional, at `~/.claude/cost-dashboard.json` (or under `CLAUDE_CONFIG_DIR`).
+Optional, at `~/.claude/statusline.json` (or under `CLAUDE_CONFIG_DIR`).
 Offer to create it when the user wants another language, a 24-hour clock,
 different alert thresholds, or a section turned off:
 

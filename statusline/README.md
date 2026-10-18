@@ -48,26 +48,27 @@ not.
 
 ```
 /plugin marketplace add Koder-SpA/claude-mods
-/plugin install cost-dashboard@koderspa
-/dashboard-setup
+/plugin install statusline@koderspa
+/setup
 ```
 
-`/dashboard-setup` writes the `statusLine` key in your settings, asking first if
+`/setup` writes the `statusLine` key in your settings, asking first if
 you already have one. Open a new session afterwards: that setting is read at
 startup.
 
-It also installs a small launcher at `~/.claude/cost-dashboard-launcher.mjs`,
+It also installs a small launcher at `~/.claude/statusline-launcher.mjs`,
 and points the setting there rather than into the plugin directory. A
 marketplace install lives under a versioned path, so writing that path straight
 into your settings would break the status line on the next update. The launcher
 resolves the newest installed version on each render, which means you run
-`/dashboard-setup` once and never again.
+`/setup` once and never again.
 
 Needs Node 18 or newer, which Claude Code already requires.
 
 ## Configuration
 
-Optional, at `~/.claude/cost-dashboard.json`:
+Optional, at `~/.claude/statusline.json`. A `cost-dashboard.json` left over
+from before 3.0.0 is still read, so a rename costs you no configuration:
 
 ```json
 {
@@ -110,12 +111,12 @@ stands behind.
 ## Uninstall
 
 ```
-/plugin uninstall cost-dashboard@koderspa
+/plugin uninstall statusline@koderspa
 ```
 
 Then remove the `statusLine` key from `~/.claude/settings.json`, delete
-`~/.claude/cost-dashboard-launcher.mjs`, and delete
-`~/.claude/cost-dashboard.json` if you created one. Nothing else is written.
+`~/.claude/statusline-launcher.mjs`, and delete `~/.claude/statusline.json` if
+you created one. Nothing else is written.
 
 ## License
 

@@ -6,17 +6,17 @@ Claude Code plugins by [Koder SpA](https://koderspa.com).
 /plugin marketplace add Koder-SpA/claude-mods
 ```
 
-![Status Dashboard](./cost-dashboard/docs/preview.png)
+![Status Dashboard](./statusline/docs/preview.png)
 
 ## Plugins
 
 | Plugin | What it does |
 |---|---|
-| [`cost-dashboard`](./cost-dashboard) | Context, rate-limit and inventory gauges in the status line |
+| [`statusline`](./statusline) | Context, rate-limit and inventory gauges in the status line |
 | [`task-router`](./task-router) | Delegates each sub-task to the model and effort that fit your plan |
 
 ```
-/plugin install cost-dashboard@koderspa
+/plugin install statusline@koderspa
 /plugin install task-router@koderspa
 ```
 
