@@ -32,8 +32,13 @@ const DEFAULT_CONFIG = {
     limits: true,
     counters: true,
     git: true,
+    allTime: false,
   },
   clock24h: false,
+  // Trailing path segments to show. 0 keeps the whole path.
+  cwdSegments: 2,
+  // Column the inventory starts at, measured in visible characters.
+  sideColumn: 54,
   barWidth: { context: 12, limits: 8 },
 };
 
@@ -142,8 +147,15 @@ function parseFile(filePath) {
   return byDay;
 }
 
+const UNPRICED = new Set();
+
 function costOf(model, u) {
-  const p = PRICING[model] || PRICING._default;
+  const p = PRICING[model];
+  if (!p) UNPRICED.add(model);
+  return priceWith(p || PRICING._default, u);
+}
+
+function priceWith(p, u) {
   return (
     (u.input * p.in +
       u.output * p.out +
@@ -168,24 +180,48 @@ function fmtCost(c) {
   return "$" + c.toFixed(2);
 }
 
-const GREEN = "\x1b[32m";
+const GREEN = "\x1b[92m";
+const YELLOW = "\x1b[93m";
+const RED = "\x1b[91m";
 const GRAY = "\x1b[90m";
+const DIM = "\x1b[2m";
 const RESET = "\x1b[0m";
+
+// Colour carries the level, so a full bar never reads like an empty one.
+function levelColor(p) {
+  return p >= 85 ? RED : p >= 60 ? YELLOW : GREEN;
+}
 
 function pctBar(pct, width) {
   const p = Math.max(0, Math.min(100, pct ?? 0));
   const filled = Math.round((p / 100) * width);
   const empty = width - filled;
-  return `${GREEN}${"█".repeat(filled)}${RESET}${GRAY}${"░".repeat(empty)}${RESET}`;
+  return `${levelColor(p)}${"█".repeat(filled)}${RESET}${GRAY}${"░".repeat(empty)}${RESET}`;
+}
+
+// One row per gauge, all with the same label width, bar width and number width,
+// so the three stack into a column the eye can compare without reading.
+function gaugeRow(label, pct, detail) {
+  const p = Math.round(Math.max(0, Math.min(100, pct ?? 0)));
+  const bar = pctBar(p, CONFIG.barWidth.context);
+  const num = String(p).padStart(3);
+  const tail = detail ? `   ${GRAY}${detail}${RESET}` : "";
+  return `${DIM}${label.padEnd(4)}${RESET}${bar}  ${BOLD}${num}%${RESET}${tail}`;
 }
 
 function contextBar(ctx) {
   if (!ctx) return "";
-  const pct = Math.round(Math.max(0, Math.min(100, ctx.used_percentage ?? 0)));
-  const bar = pctBar(pct, CONFIG.barWidth.context);
-  const used = fmtNum((ctx.total_input_tokens || 0) + (ctx.total_output_tokens || 0));
-  const size = fmtNum(ctx.context_window_size || 0);
-  return `${T.ctx} [${bar}] ${pct}% (${used}/${size})`;
+
+  const size = ctx.context_window_size || 0;
+  const pct = Math.round(
+    Math.max(0, Math.min(100, ctx.used_percentage ?? 0))
+  );
+  // Claude Code's percentage counts the system prompt and tool schemas, which
+  // the token fields do not. Deriving the figure from that percentage keeps the
+  // pair consistent instead of printing a fraction that contradicts it.
+  const used = Math.round((pct / 100) * size);
+
+  return gaugeRow("ctx", pct, `${fmtNum(used)}/${fmtNum(size)}`);
 }
 
 function fmtDuration(resetsAtSec) {
@@ -210,11 +246,11 @@ function fmtWeekday(resetsAtSec) {
 function fmtCountdownDH(resetsAtSec) {
   if (!resetsAtSec) return "";
   const diffMs = resetsAtSec * 1000 - Date.now();
-  if (diffMs <= 0) return "00-00";
+  if (diffMs <= 0) return "0h";
   const totalHours = Math.floor(diffMs / 3_600_000);
   const d = Math.floor(totalHours / 24);
   const h = totalHours % 24;
-  return `${String(d).padStart(2, "0")}-${String(h).padStart(2, "0")}`;
+  return d > 0 ? `${d}d ${h}h` : `${h}h`;
 }
 
 function readJsonSafe(p) {
@@ -298,7 +334,7 @@ function countMcpServers(cwd) {
 }
 
 function gitInfo(cwd) {
-  const NO_REPO = ` · ${GRAY}⎇ ${T.noRepo}${RESET}`;
+  const NO_REPO = `  ${GRAY}⎇ ${T.noRepo}${RESET}`;
   if (!cwd) return NO_REPO;
   const run = (cmd) => {
     try {
@@ -321,7 +357,49 @@ function gitInfo(cwd) {
     const [behind, ahead] = counts.split(/\s+/).map(Number);
     if (behind || ahead) sync = ` ${behind}↓${ahead}↑`;
   }
-  return ` · ⎇ ${branch}${dirty}${sync}`;
+  return `  ⎇ ${branch}${dirty}${sync}`;
+}
+
+// The leading segments of a project path are constant across a session and
+// cost more columns than they inform.
+function shortPath(cwd) {
+  const full = (cwd || "").replace(HOME, "~");
+  const keep = CONFIG.cwdSegments;
+  if (!keep || keep <= 0) return full;
+  const parts = full.split("/").filter(Boolean);
+  if (parts.length <= keep) return full;
+  return `…/${parts.slice(-keep).join("/")}`;
+}
+
+// The gauge rows leave the right half of the line empty, so the inventory
+// lives there as its own column instead of competing on line 1.
+function countersColumn(hookData) {
+  const cwd = hookData.cwd || hookData.workspace?.project_dir;
+  const pluginKeys = enabledPluginKeys(cwd);
+  const skills =
+    listSkillMds(path.join(CLAUDE_DIR, "skills")) +
+    listSkillMds(path.join(cwd || "", ".claude", "skills")) +
+    countPluginSkills(pluginKeys);
+  const rows = [
+    [T.skills, skills],
+    ["MCP", countMcpServers(cwd)],
+    [T.plugins, pluginKeys.size],
+  ];
+  const label = Math.max(...rows.map(([l]) => l.length));
+  const num = Math.max(...rows.map(([, n]) => String(n).length));
+  return rows.map(
+    ([l, n]) => `${DIM}${l.padEnd(label)}${RESET} ${String(n).padStart(num)}`
+  );
+}
+
+// Visible width, so padding is not thrown off by the escape codes.
+function visibleWidth(s) {
+  return s.replace(/\x1b\[[0-9;]*m/g, "").length;
+}
+
+function padVisible(s, width) {
+  const gap = width - visibleWidth(s);
+  return gap > 0 ? s + " ".repeat(gap) : s + "  ";
 }
 
 function countersLine(hookData) {
@@ -333,17 +411,19 @@ function countersLine(hookData) {
     listSkillMds(path.join(cwd || "", ".claude", "skills")) +
     countPluginSkills(pluginKeys);
   const mcpCount = countMcpServers(cwd);
-  const cwdDisplay = (cwd || "").replace(HOME, "~");
+  const cwdDisplay = shortPath(cwd);
 
-  const modelPart = hookData.model?.display_name ? ` · 🤖 ${hookData.model.display_name}` : "";
-  const effortPart = hookData.effort?.level ? ` · 🎚️ ${hookData.effort.level}` : "";
-  const fastPart = hookData.fast_mode ? " · ⚡" : "";
-  const thinkPart = hookData.thinking?.enabled ? " · 🧠" : "";
+  const name = hookData.model?.display_name;
+  const level = hookData.effort?.level;
+  const modelPart = name ? `  🤖 ${name}${level ? `/${level}` : ""}` : "";
+  const effortPart = "";
+  const fastPart = hookData.fast_mode ? "  ⚡" : "";
+  const thinkPart = hookData.thinking?.enabled ? "  🧠" : "";
   const ratio = hookData.prompt_cache?.hit_ratio;
-  const cachePart = typeof ratio === "number" ? ` · Cache ${Math.round(ratio * 100)}%` : "";
+  const cachePart = typeof ratio === "number" ? `  cache ${Math.round(ratio * 100)}%` : "";
 
   return (
-    `${T.skills} ${skillsCount} · MCP ${mcpCount} · ${T.plugins} ${pluginsCount} · 📁 ${cwdDisplay}` +
+    `📁 ${cwdDisplay}` +
     `${modelPart}${effortPart}${fastPart}${thinkPart}${cachePart}${CONFIG.sections.git ? gitInfo(cwd) : ""}`
   );
 }
@@ -365,22 +445,21 @@ function fmtClock() {
   return `${BOLD}${BRIGHT}🕐 ${String(h).padStart(2, "0")}:${mm} ${ampm}${RESET}`;
 }
 
-function limitsLine(rateLimits) {
-  if (!rateLimits) return "";
-  const parts = [];
+function limitRows(rateLimits) {
+  if (!rateLimits) return [];
+  const rows = [];
   if (rateLimits.five_hour) {
-    const pct = Math.round(rateLimits.five_hour.used_percentage ?? 0);
-    parts.push(
-      `${T.limit5h} [${pctBar(pct, CONFIG.barWidth.limits)}] ${pct}% (↻${fmtDuration(rateLimits.five_hour.resets_at)})`
+    rows.push(
+      gaugeRow("5h", rateLimits.five_hour.used_percentage, `↻ ${fmtDuration(rateLimits.five_hour.resets_at)}`)
     );
   }
   if (rateLimits.seven_day) {
-    const pct = Math.round(rateLimits.seven_day.used_percentage ?? 0);
-    parts.push(
-      `${T.limit7d} [${pctBar(pct, CONFIG.barWidth.limits)}] ${pct}% (↻${fmtWeekday(rateLimits.seven_day.resets_at)} · ${T.left} ${fmtCountdownDH(rateLimits.seven_day.resets_at)})`
-    );
+    // The absolute reset time and the countdown are the same fact twice; keep
+    // the countdown, which is the one that answers "do I need to slow down".
+    const detail = `↻ ${fmtCountdownDH(rateLimits.seven_day.resets_at)}`;
+    rows.push(gaugeRow("7d", rateLimits.seven_day.used_percentage, detail));
   }
-  return parts.join(" ");
+  return rows;
 }
 
 function main() {
@@ -398,8 +477,12 @@ function main() {
   }
   const transcriptPath = hookData.transcript_path;
 
-  const cache = loadCache();
-  const files = listJsonlFiles(PROJECTS_DIR);
+  const sec = CONFIG.sections;
+
+  // Walking and parsing every transcript is the expensive part of this script,
+  // and it exists only to produce the cost figures. Skip it when they are off.
+  const cache = sec.costs ? loadCache() : { files: {} };
+  const files = sec.costs ? listJsonlFiles(PROJECTS_DIR) : [];
   const today = new Date().toISOString().slice(0, 10);
 
   const allTotals = {}; // model -> usage, all-time
@@ -444,7 +527,7 @@ function main() {
     }
   }
 
-  saveCache(cache);
+  if (sec.costs) saveCache(cache);
 
   function sumAll(totalsByModel) {
     let tokens = 0;
@@ -460,27 +543,40 @@ function main() {
   const day = sumAll(todayTotals);
   const all = sumAll(allTotals);
 
-  const sec = CONFIG.sections;
   const parts = [];
   if (sec.clock) parts.push(fmtClock());
   if (sec.costs) {
-    parts.push(
-      `${T.session} ${fmtCost(sess.cost)} (${fmtNum(sess.tokens)})`,
-      `${T.today} ${fmtCost(day.cost)} (${fmtNum(day.tokens)})`,
-      `${T.all} ${fmtCost(all.cost)} (${fmtNum(all.tokens)})`
-    );
+    // A model missing from the pricing table is billed at _default, which is
+    // Sonnet rates. Silently under-reporting an Opus-class model is worse than
+    // one glyph of honesty.
+    const approx = UNPRICED.size ? "~" : "";
+    parts.push(`${T.session} ${fmtCost(sess.cost)}`, `${T.today} ${fmtCost(day.cost)}${approx}`);
+    if (sec.allTime) parts.push(`${T.all} ${fmtCost(all.cost)}${approx}`);
   }
 
-  const ctxLine = sec.context ? contextBar(hookData.context_window) : "";
-  const limLine = sec.limits ? limitsLine(hookData.rate_limits) : "";
   const cntLine = sec.counters ? countersLine(hookData) : "";
+  if (cntLine) parts.push(cntLine);
 
-  if (ctxLine) parts.push(ctxLine);
+  // Line 1 is the context you glance at; the gauges stack under it in one column.
+  const gauges = [];
+  if (sec.context) {
+    const row = contextBar(hookData.context_window);
+    if (row) gauges.push(row);
+  }
+  if (sec.limits) gauges.push(...limitRows(hookData.rate_limits));
+
+  const side = sec.counters ? countersColumn(hookData) : [];
+  const rows = [];
+  const height = Math.max(gauges.length, side.length);
+  for (let i = 0; i < height; i++) {
+    let row = gauges[i] || "";
+    if (side[i]) row = padVisible(row, CONFIG.sideColumn) + side[i];
+    rows.push(row);
+  }
 
   const lines = [];
-  if (parts.length) lines.push(parts.join(" · "));
-  if (limLine) lines.push(limLine);
-  if (cntLine) lines.push(cntLine);
+  if (parts.length) lines.push(parts.join("  "));
+  lines.push(...rows);
 
   process.stdout.write(lines.join("\n"));
 }
