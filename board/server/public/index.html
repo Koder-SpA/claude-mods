@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>claude-board</title>
+    <link rel="stylesheet" href="/vendor/xterm.css" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <!-- One line-icon set (Lucide geometry, 24x24, stroked with currentColor).
+         Markup and app.js both reference these as <svg class="i"><use href="#i-…"/></svg>. -->
+    <svg class="icon-sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol>
+      <symbol id="i-lock-open" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 9.9-1" /></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /><path d="M10 11v6" /><path d="M14 11v6" /></symbol>
+      <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></symbol>
+      <symbol id="i-rotate-cw" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /></symbol>
+      <symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="M10 14 21 3" /><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3 20 12 6 21z" /></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></symbol>
+      <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /></symbol>
+      <symbol id="i-spline" viewBox="0 0 24 24"><circle cx="19" cy="5" r="2" /><circle cx="5" cy="19" r="2" /><path d="M5 17A12 12 0 0 1 17 5" /></symbol>
+      <symbol id="i-panel-close" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" /><path d="m16 15-3-3 3-3" /></symbol>
+      <symbol id="i-panel-open" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M9 3v18" /><path d="m14 9 3 3-3 3" /></symbol>
+      <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m7 11 2-2-2-2" /><path d="M11 13h4" /><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></symbol>
+    </svg>
+
+    <header id="topbar">
+      <div class="menu">
+        <button id="ws-menu-btn" class="bar-btn">Workspaces <svg class="i i-sm" aria-hidden="true"><use href="#i-chevron-down" /></svg></button>
+        <div id="ws-menu" class="dropdown hidden"></div>
+      </div>
+      <span class="sep"></span>
+      <nav id="tabs"></nav>
+      <span class="sep"></span>
+      <button id="ws-add" class="bar-btn icon-only" title="New workspace" aria-label="New workspace"><svg class="i" aria-hidden="true"><use href="#i-plus" /></svg></button>
+      <form id="ws-add-form" class="inline-form hidden">
+        <input id="ws-add-input" type="text" placeholder="workspace name" autocomplete="off" />
+        <button type="submit" class="bar-btn">Create</button>
+        <button type="button" class="bar-btn ghost" data-cancel>Cancel</button>
+      </form>
+      <button id="ws-close" class="bar-btn"><svg class="i" aria-hidden="true"><use href="#i-x" /></svg>Close</button>
+      <span id="ws-close-confirm" class="inline-form hidden">
+        <span class="confirm-text">Close workspace?</span>
+        <button class="bar-btn danger" data-confirm>Yes</button>
+        <button class="bar-btn ghost" data-cancel>No</button>
+      </span>
+      <div id="view-switch" class="view-switch" role="group" aria-label="vista">
+        <button class="vs-btn" data-view="canvas" title="vista canvas (v)" aria-pressed="true">Canvas</button>
+        <button class="vs-btn" data-view="kanban" title="vista kanban (v)" aria-pressed="false">Kanban</button>
+      </div>
+      <button id="sessions-chip" class="bar-btn count" title="fit the session tiles">0 sesiones</button>
+      <button id="threads-toggle" class="bar-btn threads-toggle" title="hilos de proyecto" aria-label="hilos de proyecto" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#i-spline" /></svg>Hilos</button>
+      <button id="arrange" class="bar-btn" title="ordenar tablero" aria-label="ordenar tablero"><svg class="i" aria-hidden="true"><use href="#i-grid" /></svg>Ordenar</button>
+      <button id="fit-all" class="bar-btn" title="encajar todo (0)" aria-label="encajar todo"><svg class="i" aria-hidden="true"><use href="#i-scan" /></svg>Encajar</button>
+      <span id="chip" class="chip hidden">reconnecting…</span>
+    </header>
+
+    <main id="viewport">
+      <div id="world"><svg id="threads" aria-hidden="true"></svg></div>
+      <div id="hint">double-click the canvas to start an agent</div>
+    </main>
+
+    <aside id="sidebar">
+      <div class="sb-head">
+        <span class="sb-brand">Navegación</span>
+        <button id="sb-toggle" class="sb-toggle icon-btn" title="Ocultar panel" aria-label="Ocultar panel"><svg class="i" aria-hidden="true"><use href="#i-panel-close" /></svg></button>
+      </div>
+      <!-- What the collapsed rail shows: the panel's own actions as icons. -->
+      <div id="sb-rail" class="sb-rail">
+        <button id="sb-rail-console" class="icon-btn" title="Nueva consola" aria-label="Nueva consola"><svg class="i" aria-hidden="true"><use href="#i-terminal" /></svg></button>
+        <button id="sb-rail-web" class="icon-btn" title="abrir una página web en el canvas" aria-label="abrir una página web en el canvas"><svg class="i" aria-hidden="true"><use href="#i-globe" /></svg></button>
+      </div>
+      <div class="sb-body">
+        <section class="sb-section">
+          <div class="sb-label">Sesiones <span id="sb-sessions-count" class="sb-count"></span></div>
+          <ul id="sb-sessions" class="sb-list"></ul>
+        </section>
+        <section class="sb-section">
+          <div class="sb-label">Consolas <span id="sb-consoles-count" class="sb-count"></span></div>
+          <ul id="sb-consoles" class="sb-list"></ul>
+          <div class="sb-new-row">
+            <button id="sb-new-console" class="bar-btn sb-new"><svg class="i" aria-hidden="true"><use href="#i-plus" /></svg>Nueva consola</button>
+            <button id="sb-new-web" class="bar-btn sb-new" title="abrir una página web en el canvas"><svg class="i" aria-hidden="true"><use href="#i-globe" /></svg>Web</button>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- After #sidebar on purpose: the CSS sibling selector tracks its collapsed width. -->
+    <section id="kanban" class="hidden" aria-label="kanban">
+      <div class="kb-col" data-col="working">
+        <div class="kb-head"><span class="dot working"></span>Trabajando<span class="kb-count"></span></div>
+        <div class="kb-list"></div>
+      </div>
+      <div class="kb-col" data-col="idle">
+        <div class="kb-head"><span class="dot idle"></span>En espera<span class="kb-count"></span></div>
+        <div class="kb-list"></div>
+      </div>
+      <div class="kb-col" data-col="alive">
+        <div class="kb-head"><span class="dot alive"></span>Consolas vivas<span class="kb-count"></span></div>
+        <div class="kb-list"></div>
+      </div>
+      <div class="kb-col" data-col="done">
+        <div class="kb-head"><span class="dot"></span>Terminadas<span class="kb-count"></span></div>
+        <div class="kb-list"></div>
+      </div>
+    </section>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <canvas id="minimap" class="hidden" title="minimapa: clic para mover la cámara"></canvas>
+
+    <div id="picker" class="panel hidden">
+      <div class="panel-row">
+        <input id="picker-filter" type="text" placeholder="filtrar carpetas" autocomplete="off" />
+      </div>
+      <div id="picker-crumbs"></div>
+      <ul id="picker-list"></ul>
+      <div class="panel-row">
+        <label for="picker-path">ruta</label>
+        <input id="picker-path" type="text" spellcheck="false" autocomplete="off" />
+      </div>
+      <div class="panel-row">
+        <label for="picker-agent">agente</label>
+        <input id="picker-agent" type="text" value="claude" spellcheck="false" autocomplete="off" />
+      </div>
+      <div class="panel-row end">
+        <button id="picker-web" class="bar-btn ghost picker-web" title="abrir una página web aquí"><svg class="i" aria-hidden="true"><use href="#i-globe" /></svg>Web</button>
+        <button id="picker-cancel" class="bar-btn ghost">Cancelar</button>
+        <button id="picker-ok" class="bar-btn">Abrir aquí</button>
+      </div>
+    </div>
+
+    <script src="/vendor/xterm.js"></script>
+    <script src="/vendor/addon-fit.js"></script>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

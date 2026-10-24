@@ -1,0 +1,1536 @@
+:root {
+  --bg: #0e1013;
+  --bg-soft: #16191e;
+  --bg-input: #0b0d10;
+  --line: #262b33;
+  --line-soft: #1f242b;
+  --fg: #d8dee9;
+  --fg-dim: #7c8798;
+  --fg-mute: #67717f;
+  --accent: #5aa9e6;
+  --green: #4ec98a;
+  --grey: #5b6472;
+  --violet: #a97bf0;
+  --danger: #e06c75;
+  --hover: #20252c;
+  --hover-soft: #1c2128;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* one spacing / radius / shadow scale for every surface */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --r-pill: 999px;
+  --shadow-1: 0 8px 24px #0008;
+  --shadow-2: 0 14px 34px #0009;
+
+  /* motion: micro-interactions only, transform/opacity wherever it moves */
+  --dur-fast: 150ms;
+  --dur: 200ms;
+  --dur-slow: 300ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+  /* sidebar: full width, and the rail that stays on screen when collapsed */
+  --sb-w: 260px;
+  --sb-rail: 44px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  font: 13px/1.4 var(--mono);
+}
+
+/* ------------------------------------------------------------ icons */
+
+.icon-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* Line icons: the <use> tree inherits the stroke from here. */
+.i {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  vertical-align: middle;
+}
+
+.i-sm { width: 14px; height: 14px; }
+
+/* Square icon-only button (sidebar toggle, rail, tile headers). */
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--fg-dim);
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-md);
+  cursor: pointer;
+  flex: none;
+}
+
+.icon-btn:hover { color: var(--fg); background: var(--hover); }
+
+/* -------------------------------------------------------- focus ring */
+
+/* Keyboard focus: a thin accent ring on every control. Text fields put it on
+   their own border instead of around it. */
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 1px;
+}
+
+input:focus-visible,
+textarea:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+/* xterm's hidden input takes focus too; the terminal shows its own cursor */
+.xterm .xterm-helper-textarea:focus-visible { outline: none; }
+
+/* ---------------------------------------------------------- top bar */
+
+#topbar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 38px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 var(--s-2);
+  background: var(--bg-soft);
+  border-bottom: 1px solid var(--line);
+}
+
+.sep {
+  width: 1px;
+  height: 20px;
+  background: var(--line);
+  margin: 0 2px;
+}
+
+.bar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  color: var(--fg);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 3px 9px;
+  cursor: pointer;
+}
+
+.bar-btn .i { width: 15px; height: 15px; }
+.bar-btn:hover { background: var(--hover); }
+.bar-btn.ghost { border-color: transparent; color: var(--fg-dim); }
+.bar-btn.ghost:hover { color: var(--fg); }
+.bar-btn.danger { border-color: var(--danger); color: var(--danger); }
+.bar-btn.icon-only { padding: 3px 5px; }
+
+#tabs { display: flex; gap: var(--s-1); align-items: center; }
+
+.tab {
+  font: inherit;
+  color: var(--fg-dim);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 3px 10px;
+  cursor: pointer;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab:hover { color: var(--fg); }
+.tab.active { color: var(--fg); border-color: var(--accent); background: #19222b; }
+
+.menu { position: relative; }
+
+.dropdown {
+  position: absolute;
+  top: 30px;
+  left: 0;
+  min-width: 200px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: var(--s-1);
+  box-shadow: var(--shadow-1);
+}
+
+.dropdown button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: var(--fg);
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-sm);
+  padding: 5px var(--s-2);
+  cursor: pointer;
+}
+
+.dropdown button:hover { background: var(--hover); }
+.dropdown button.active { color: var(--accent); }
+
+.inline-form { display: flex; align-items: center; gap: var(--s-1); }
+.confirm-text { color: var(--fg-dim); }
+
+input[type='text'] {
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg-input);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 3px 7px;
+  outline: none;
+}
+
+input[type='text']:focus { border-color: var(--accent); }
+
+.bar-btn.count {
+  margin-left: auto;
+  color: var(--violet);
+  border-color: #3a2f52;
+}
+
+.chip {
+  margin-left: 6px;
+  color: #f0c674;
+  border: 1px solid #5c4a1d;
+  background: #241d0d;
+  border-radius: var(--r-pill);
+  padding: 2px 9px;
+  font-size: 12px;
+}
+
+.hidden { display: none !important; }
+
+/* ------------------------------------------------------- the canvas */
+
+#viewport {
+  position: fixed;
+  inset: 38px 0 0 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 1px 1px, #1d2229 1px, transparent 0) 0 0 / 28px 28px,
+    var(--bg);
+}
+
+#viewport.panning { cursor: grabbing; }
+
+#world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+
+/* Project threads: world-space SVG under every tile (tiles get z-index >= 2
+   from raise()), never in the way of the pointer. */
+#threads {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* faded out while "Ordenar" glides the tiles, redrawn at the final layout */
+#threads.settling { opacity: 0; }
+
+.thread path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+/* wide translucent halo + thin bright core + a drifting dash on top */
+.thread-glow { stroke-width: 9; opacity: 0.18; }
+.thread-core { stroke-width: 2; opacity: 0.6; }
+.thread-flow {
+  stroke-width: 2;
+  stroke-dasharray: 4 18;
+  opacity: 0.95;
+  animation: thread-drift 2.4s linear infinite;
+}
+.thread-port { opacity: 0.9; }
+
+@keyframes thread-drift {
+  to { stroke-dashoffset: -44; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thread-flow { animation: none; }
+}
+
+.threads-toggle { color: var(--fg-dim); }
+.threads-toggle.active { color: var(--violet); border-color: #3a2f52; }
+
+#hint {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  transform: translateX(-50%);
+  color: var(--fg-dim);
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------ tiles */
+
+.tile {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-input);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-2);
+}
+
+/* A closing tile's stand-in while it fades out (see removeTileEl). */
+.tile.tile-leave { pointer-events: none; }
+
+/* The focused tile (clicked) is the only one whose content takes the wheel;
+   a ring in its own colour on top of the brighter border marks it. */
+.tile { --tile-ring: var(--accent); }
+.tile.session { --tile-ring: var(--violet); }
+.tile.web { --tile-ring: var(--green); }
+
+.tile.focused {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--tile-ring), 0 0 18px -4px var(--tile-ring), var(--shadow-2);
+}
+
+.tile-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 28px;
+  padding: 0 6px 0 var(--s-2);
+  background: var(--bg-soft);
+  border-bottom: 1px solid var(--line);
+  cursor: grab;
+  user-select: none;
+}
+
+.tile-head:active { cursor: grabbing; }
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--grey);
+  flex: none;
+}
+
+.dot.alive { background: var(--green); }
+
+.tile-title {
+  font: inherit;
+  color: var(--fg);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  padding: 1px var(--s-1);
+  min-width: 60px;
+  flex: 0 1 auto;
+  /* room for a live session title; the cwd after it is the secondary text */
+  width: 44ch;
+  max-width: 65%;
+  text-overflow: ellipsis;
+}
+
+.tile-title:focus { border-color: var(--line); background: var(--bg-input); }
+
+.tile-cwd {
+  color: var(--fg-dim);
+  font-size: 11px;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  /* keep the tail of long paths visible, ellipsis on the left */
+  direction: rtl;
+  unicode-bidi: plaintext;
+  text-align: left;
+}
+
+/* Small square icon buttons in a tile header. */
+.tile-kill,
+.tile-lock {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  color: var(--fg-dim);
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  flex: none;
+}
+
+.tile-kill .i,
+.tile-lock .i { width: 14px; height: 14px; }
+
+.tile-kill:hover { color: var(--danger); background: #2a1d20; }
+
+/* Pin toggle: an open padlock that only shows while the tile is hovered;
+   closed and lit (and always shown) once locked. */
+.tile-lock { opacity: 0; }
+
+.tile:hover .tile-lock,
+.tile-lock:focus-visible { opacity: 0.7; }
+
+.tile-lock:hover { opacity: 1; color: var(--fg); background: var(--hover); }
+.tile.locked .tile-lock { opacity: 1; color: var(--fg); background: #2a2f38; }
+
+/* A locked tile cannot be dragged or resized: dimmed header, no grab cursor. */
+.tile.locked .tile-head,
+.tile.locked .w-grab { cursor: default; }
+.tile.locked .tile-head { filter: saturate(0.6) brightness(0.85); }
+.tile.locked .grip { display: none; }
+
+/* a console whose process exited: dimmed, with a relaunch button */
+.tile.dead .tile-head { background: #191b20; }
+.tile.dead .tile-title { color: var(--fg-dim); }
+.tile.dead .tile-term { opacity: 0.6; }
+
+/* A file dragged from Finder over a tile: its path is typed in on drop. The
+   transparent resting outline lets the colour ease in (see the motion block). */
+.tile { outline: 1px solid transparent; outline-offset: 2px; }
+.tile.drop-hover { outline-color: var(--tile-ring); }
+
+/* Brief note while a dropped file uploads, e.g. "subiendo archivo…". */
+.tile-note {
+  position: absolute;
+  top: 36px;
+  right: var(--s-2);
+  z-index: 3;
+  padding: 3px var(--s-2);
+  font-size: 11px;
+  color: var(--fg);
+  background: #16191ef2;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  pointer-events: none;
+}
+
+.tile-relaunch {
+  font-size: 11px;
+  padding: 1px 7px;
+  gap: var(--s-1);
+  flex: none;
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.tile-relaunch .i { width: 12px; height: 12px; }
+
+/* FitAddon sizes the grid from this element's computed width/height; under the
+   global border-box those would include the padding and overshoot by a column
+   or two, so this box alone measures its content. */
+.tile-term {
+  flex: 1 1 auto;
+  min-height: 0;
+  box-sizing: content-box;
+  padding: var(--s-1) 8px var(--s-1) 6px;
+  overflow: hidden;
+  background: var(--bg-input);
+}
+
+.tile-term .xterm { height: 100%; }
+
+/* xterm's scrollback bar, dark instead of the native light strip */
+.xterm .xterm-viewport {
+  scrollbar-width: thin;
+  scrollbar-color: var(--grey) transparent;
+}
+
+.xterm .xterm-viewport::-webkit-scrollbar { width: 8px; }
+.xterm .xterm-viewport::-webkit-scrollbar-track { background: transparent; }
+
+.xterm .xterm-viewport::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: var(--r-pill);
+}
+
+.xterm .xterm-viewport::-webkit-scrollbar-thumb:hover { background: var(--grey); }
+
+.grip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  background: linear-gradient(135deg, transparent 50%, var(--line) 50%);
+}
+
+/* ---------------------------------------------------- session tiles */
+
+.tile.session { border-color: #3a2f52; }
+.tile.session.focused { border-color: var(--violet); }
+
+.tile.session .tile-head {
+  background: #1d1830;
+  border-bottom-color: #3a2f52;
+}
+
+.tile.session.gone { opacity: 0.72; }
+.tile.session.gone .tile-head { background: #191b20; color: var(--fg-dim); }
+
+.dot.working { background: var(--green); }
+.dot.idle { background: var(--accent); }
+
+.s-title {
+  color: var(--fg);
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.s-chip {
+  color: var(--violet);
+  background: #221b33;
+  border: 1px solid #3a2f52;
+  border-radius: var(--r-pill);
+  padding: 0 7px;
+  font-size: 11px;
+  flex: none;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* fills the header between chip and buttons, like .tile-cwd on consoles */
+.s-cwd { font-size: 11px; min-width: 0; }
+
+.s-marker {
+  flex: none;
+  color: var(--grey);
+  font-size: 11px;
+  text-align: center;
+}
+
+.s-resume {
+  font-size: 11px;
+  padding: 1px 7px;
+  flex: none;
+}
+
+.s-last {
+  color: var(--fg-dim);
+  padding: var(--s-1) var(--s-2);
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: none;
+}
+
+.s-log {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 6px var(--s-2);
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.s-row {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-left: 2px solid var(--line);
+  padding-left: 7px;
+}
+
+.s-row.user { color: var(--fg); border-left-color: var(--violet); }
+.s-row.assistant { color: var(--fg-dim); border-left-color: var(--line); }
+.s-row.pending { opacity: 0.45; }
+.s-row.failed { border-left-color: var(--danger); color: var(--danger); }
+
+.s-form {
+  flex: none;
+  display: flex;
+  padding: 6px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-soft);
+}
+
+/* Auto-grown from app.js (fitPrompt) up to a share of the tile height. */
+.s-input {
+  display: block;
+  width: 100%;
+  font: inherit;
+  line-height: 1.4;
+  color: var(--fg);
+  background: var(--bg-input);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 3px 7px;
+  outline: none;
+  resize: none;
+  overflow-y: hidden;
+}
+
+.s-input:focus { border-color: var(--accent); }
+.s-input:disabled { color: var(--fg-dim); cursor: not-allowed; }
+
+/* ---------------------------------------------------------- sidebar */
+
+/* Overlays the canvas (position: fixed) so the viewport rect, and with it all
+   pointer -> world math, stays exactly as it was. Collapsing slides the panel
+   left (transform only) until just its right-hand rail is on screen; app.js
+   reads the rail's width as the covered strip (sidebarInset). */
+#sidebar {
+  position: fixed;
+  top: 38px;
+  left: 0;
+  bottom: 0;
+  width: var(--sb-w);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-soft);
+  border-right: 1px solid var(--line-soft);
+  box-shadow: var(--shadow-1);
+  transform: translateX(0);
+}
+
+#sidebar.collapsed { transform: translateX(calc(var(--sb-rail) - var(--sb-w))); }
+
+#sidebar.collapsed .sb-brand,
+#sidebar.collapsed .sb-body {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* The toggle sits at the right edge, so it is what stays in the rail. */
+.sb-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: 40px;
+  padding: 0 calc((var(--sb-rail) - 28px) / 2) 0 var(--s-4);
+  flex: none;
+}
+
+.sb-brand {
+  flex: 1 1 auto;
+  color: var(--fg-mute);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.sb-rail {
+  position: absolute;
+  top: 40px;
+  right: 0;
+  width: var(--sb-rail);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+  padding-top: var(--s-1);
+  opacity: 0;
+  visibility: hidden;
+}
+
+#sidebar.collapsed .sb-rail { opacity: 1; visibility: visible; }
+
+.sb-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 0 var(--s-3);
+}
+
+.sb-section { margin-bottom: var(--s-4); }
+
+/* section titles: the quietest text in the panel */
+.sb-label {
+  color: var(--fg-mute);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding: var(--s-2) var(--s-4) var(--s-1);
+}
+
+.sb-count { color: var(--grey); }
+
+.sb-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--s-2);
+}
+
+.sb-row {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: var(--fg);
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-md);
+  padding: 5px var(--s-2);
+  cursor: pointer;
+}
+
+.sb-row:hover { background: var(--hover-soft); }
+.sb-row.away { opacity: 0.6; }
+
+/* a tiny status dot beside the title */
+.sb-row .dot { width: 6px; height: 6px; align-self: flex-start; margin-top: 6px; }
+
+.sb-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.sb-name,
+.sb-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sb-name { font-size: 12.5px; }
+.sb-sub { color: var(--fg-mute); font-size: 10.5px; }
+
+.sb-empty {
+  color: var(--grey);
+  font-size: 12px;
+  padding: var(--s-1) var(--s-2);
+}
+
+.sb-new {
+  margin: 6px var(--s-3) 0;
+  font-size: 12px;
+}
+
+/* project groups: small caps-style headers, muted, the thread colour as a dot */
+.sb-group-head {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--fg-dim);
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-md);
+  padding: 5px var(--s-2) 3px 6px;
+  margin-top: var(--s-1);
+  cursor: pointer;
+}
+
+.sb-group-head:hover { color: var(--fg); background: var(--hover-soft); }
+
+.sb-caret {
+  display: inline-grid;
+  place-items: center;
+  width: 12px;
+  color: var(--grey);
+  flex: none;
+}
+
+.sb-caret .i { width: 12px; height: 12px; transform: rotate(90deg); }
+.sb-group-head.folded .sb-caret .i { transform: none; }
+
+/* the project's thread colour, so sidebar groups match the canvas */
+.sb-proj-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--proj);
+  box-shadow: 0 0 6px var(--proj);
+}
+
+.sb-group-name {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sb-group .sb-row { padding-left: 24px; }
+
+/* a console row plus its trash button, which only shows on hover or armed */
+.sb-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.sb-item .sb-row { padding-right: 32px; }
+
+.sb-trash {
+  position: absolute;
+  right: var(--s-1);
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  font: inherit;
+  font-size: 11px;
+  color: var(--fg-dim);
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-sm);
+  padding: 0 var(--s-1);
+  cursor: pointer;
+  opacity: 0;
+}
+
+.sb-trash .i { width: 14px; height: 14px; }
+
+.sb-item:hover .sb-trash,
+.sb-trash:focus-visible,
+.sb-trash.armed { opacity: 1; }
+
+.sb-trash:hover { color: var(--danger); background: #2a1d20; }
+
+.sb-trash.armed {
+  color: #fff;
+  background: var(--danger);
+}
+
+/* A session that just went working -> idle: a soft highlight that fades in
+   and out. It lives on a pseudo-element so only its opacity animates, and
+   app.js hands every re-rendered row its place in the fade (--flash-delay),
+   so a rebuild picks the fade up where it was. Static without motion. */
+.sb-row.done,
+.sb-group-head.done { opacity: 1; }
+
+.sb-row.done::before,
+.sb-group-head.done::before,
+.kb-card.done::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: #16302a;
+  box-shadow: inset 2px 0 0 var(--green);
+  pointer-events: none;
+}
+
+.sb-row.done .dot { box-shadow: 0 0 0 3px #4ec98a40; }
+
+/* ---------------------------------------------------------- minimap */
+
+#minimap {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  /* content-box keeps the drawing surface exactly MAP_W x MAP_H for click math */
+  box-sizing: content-box;
+  width: 180px;
+  height: 120px;
+  z-index: 50;
+  background: #16191ee6;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+  cursor: crosshair;
+}
+
+/* ------------------------------------------------------------ toast */
+
+/* Brief board-wide note, e.g. "tablero ordenado". `.hidden` stays the state
+   app.js toggles, but the toast keeps its box so it can fade out. */
+.toast {
+  position: fixed;
+  top: 50px;
+  left: 50%;
+  transform: translate(-50%, 0);
+  z-index: 150;
+  padding: 6px var(--s-3);
+  font-size: 12px;
+  color: var(--fg);
+  background: #16191ef2;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+  pointer-events: none;
+}
+
+.toast.hidden {
+  display: block !important;
+  visibility: hidden;
+  opacity: 0;
+  transform: translate(-50%, 6px);
+}
+
+/* ------------------------------------------------------- group drag */
+
+/* The rest of a project's tiles while one of them is dragged by its header. */
+.tile.group-peer {
+  outline: 1px dashed var(--group, var(--accent));
+  outline-offset: 3px;
+}
+
+/* ----------------------------------------------------- spawn picker */
+
+.panel {
+  position: fixed;
+  z-index: 200;
+  width: 300px;
+  background: var(--bg-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: var(--s-2);
+  box-shadow: var(--shadow-2);
+}
+
+.panel-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: var(--s-1) 0;
+}
+
+.panel-row.end { justify-content: flex-end; }
+.panel-row label { color: var(--fg-dim); width: 38px; flex: none; }
+.panel-row input { flex: 1 1 auto; min-width: 0; }
+
+#picker-list {
+  list-style: none;
+  margin: var(--s-1) 0;
+  padding: 0;
+  max-height: 180px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+
+#picker-list li {
+  padding: var(--s-1) var(--s-2);
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#picker-list li:hover,
+#picker-list li.sel { background: var(--hover-soft); color: var(--accent); }
+
+#picker { width: 340px; }
+.panel-row label { width: 44px; }
+
+#picker-crumbs {
+  margin: var(--s-1) 0 2px;
+  color: var(--fg-dim);
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#picker-crumbs .crumb {
+  background: none;
+  border: 0;
+  border-radius: var(--r-sm);
+  padding: 0 2px;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+#picker-crumbs .crumb:hover:not(:disabled) { color: var(--fg); }
+#picker-crumbs .crumb:disabled { color: var(--fg); cursor: default; }
+
+#picker-list li[data-path] { display: flex; align-items: center; gap: 6px; }
+#picker-list li .pk-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#picker-list li.up { color: var(--fg-dim); }
+#picker-list li.empty { color: var(--fg-dim); cursor: default; font-style: italic; }
+#picker-list li.empty:hover { background: none; color: var(--fg-dim); }
+
+.pk-git { flex: none; color: var(--fg-dim); font-size: 10px; }
+
+.pk-chats {
+  flex: none;
+  font-size: 10px;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: #1d3346;
+  color: var(--accent);
+}
+
+.pk-open {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  background: none;
+  border: 0;
+  border-radius: var(--r-sm);
+  padding: 0;
+  color: var(--fg-dim);
+  cursor: pointer;
+  visibility: hidden;
+}
+
+.pk-open .i { width: 12px; height: 12px; }
+
+#picker-list li:hover .pk-open,
+.pk-open:focus-visible { visibility: visible; }
+.pk-open:hover { color: var(--accent); }
+
+/* -------------------------------------------------------- web tiles */
+
+.tile.web { border-color: #2c4a3c; }
+.tile.web.focused { border-color: var(--green); }
+
+.tile.web .tile-head {
+  gap: var(--s-1);
+  background: #14211b;
+  border-bottom-color: #2c4a3c;
+}
+
+.tile.web .dot { background: var(--green); margin-right: var(--s-1); }
+
+.w-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 20px;
+  padding: 0;
+  color: var(--fg-dim);
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  flex: none;
+}
+
+.w-btn .i { width: 14px; height: 14px; }
+.w-btn:hover:not(:disabled) { color: var(--fg); background: var(--hover); }
+.w-btn:disabled { opacity: 0.35; cursor: default; }
+
+/* "radio ∞": a text switch, lit while radio mode is on. */
+.w-btn.w-radio {
+  width: auto;
+  padding: 0 6px;
+  font-size: 11px;
+  white-space: nowrap;
+  color: var(--green);
+  border: 1px solid #2c4a3c;
+}
+
+.w-btn.w-radio[aria-pressed='false'] {
+  color: var(--fg-dim);
+  border-color: transparent;
+  text-decoration: line-through;
+}
+
+/* The URL bar is capped so the header keeps a free strip to grab the tile by. */
+.w-form { flex: 0 1 55%; min-width: 0; max-width: 55%; display: flex; }
+.w-url { flex: 1 1 auto; min-width: 0; font-size: 12px; padding: 1px 7px; }
+.w-url.bad { border-color: var(--danger); }
+
+/* The free part of a web header: plain drag handle, dotted like a grip. */
+.w-grab {
+  flex: 1 1 auto;
+  align-self: stretch;
+  min-width: 48px;
+  margin: 6px 2px;
+  border-radius: var(--r-sm);
+  cursor: grab;
+  background: radial-gradient(circle, #2c4a3c 1px, transparent 1.5px) 0 0 / 6px 6px;
+  opacity: 0.8;
+}
+
+.w-grab:hover { opacity: 1; background-color: #1a2b23; }
+.w-grab:active { cursor: grabbing; }
+
+.w-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  background: var(--bg-input);
+}
+
+.w-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  /* pages without a background of their own expect white, not the canvas */
+  background: #fff;
+}
+
+.w-frame:not([src]) { visibility: hidden; }
+
+/* Over the iframe whenever the tile is not focused or anything is being
+   dragged, so the pointer and wheel stay with the canvas; a click focuses. */
+.w-shield {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+.tile.web:not(.focused) .w-shield,
+#viewport.panning .w-shield,
+body.space-pan .w-shield,
+body.dragging .w-shield { display: block; }
+
+/* Brief note over the page, e.g. "reescrito a versión embebible". */
+.w-toast {
+  position: absolute;
+  top: var(--s-2);
+  right: var(--s-2);
+  z-index: 2;
+  padding: 3px var(--s-2);
+  font-size: 11px;
+  color: var(--fg);
+  background: #14211bee;
+  border: 1px solid #2c4a3c;
+  border-radius: var(--r-sm);
+  pointer-events: none;
+}
+
+/* Stays up when radio mode found nothing to play next. */
+.w-radio-note {
+  position: absolute;
+  top: var(--s-2);
+  left: var(--s-2);
+  z-index: 2;
+  max-width: calc(100% - 16px);
+  padding: 3px var(--s-2);
+  font-size: 11px;
+  color: var(--fg);
+  background: #2a2112ee;
+  border: 1px solid #5a4724;
+  border-radius: var(--r-sm);
+  pointer-events: none;
+}
+
+.w-note {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  text-align: center;
+  color: var(--fg-dim);
+  background: var(--bg-input);
+}
+
+.w-blocked .w-msg { color: var(--fg); }
+.w-tab { color: var(--green); border-color: #2c4a3c; }
+
+/* Nueva consola and Web side by side */
+.sb-new-row {
+  display: flex;
+  gap: 6px;
+  margin: var(--s-2) var(--s-4) 0;
+}
+
+.sb-new-row .sb-new { margin: 0; justify-content: center; }
+.sb-new-row #sb-new-console { flex: 1 1 auto; }
+
+.picker-web { margin-right: auto; color: var(--green); }
+
+/* ------------------------------------------------------ view switch */
+
+.view-switch {
+  display: flex;
+  margin-left: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+
+/* the switch takes over the push to the right from the sessions chip */
+.view-switch + .bar-btn.count { margin-left: 0; }
+
+.vs-btn {
+  font: inherit;
+  font-size: 12px;
+  color: var(--fg-dim);
+  background: transparent;
+  border: 0;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+
+/* inside the rounded, clipped switch the ring has to sit within the button */
+.vs-btn:focus-visible { outline-offset: -2px; }
+.vs-btn + .vs-btn { border-left: 1px solid var(--line); }
+.vs-btn:hover { color: var(--fg); background: var(--hover); }
+.vs-btn.active { color: var(--accent); background: #19222b; }
+
+/* ----------------------------------------------------------- kanban */
+
+/* The canvas stays laid out underneath (visibility, not display), so xterm
+   keeps measuring real sizes and nothing gets refit to zero. */
+body.view-kanban #viewport,
+body.view-kanban #minimap { visibility: hidden; }
+
+#kanban {
+  position: fixed;
+  top: 38px;
+  right: 0;
+  bottom: 0;
+  left: var(--sb-w);
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(230px, 1fr));
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  overflow-x: auto;
+  background: var(--bg);
+}
+
+#sidebar.collapsed ~ #kanban { left: var(--sb-rail); }
+
+.kb-col {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--bg-soft);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-lg);
+}
+
+.kb-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: none;
+  padding: var(--s-3) var(--s-3) var(--s-2);
+  color: var(--fg-dim);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.kb-head .dot { width: 6px; height: 6px; }
+.kb-count { margin-left: auto; color: var(--grey); }
+
+.kb-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--s-1) var(--s-2) var(--s-2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kb-empty { color: var(--grey); text-align: center; padding: 10px 0; }
+
+.kb-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: var(--s-2) 2px 0;
+  color: var(--fg-mute);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.kb-group:first-child { padding-top: 0; }
+.kb-group-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kb-group-count { color: var(--grey); }
+
+.kb-card {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-2);
+  background: var(--bg-input);
+  border: 1px solid var(--line);
+  /* the project's thread colour down the left edge */
+  border-left: 2px solid var(--proj, var(--line));
+  border-radius: var(--r-md);
+  cursor: pointer;
+  outline: none;
+}
+
+.kb-card:hover,
+.kb-card:focus-visible {
+  background: #11151a;
+  border-color: #3a4250;
+  border-left-color: var(--proj, #3a4250);
+}
+
+.kb-card:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
+
+.kb-card.dead,
+.kb-card.gone { opacity: 0.72; }
+
+.kb-row { display: flex; align-items: center; gap: var(--s-2); min-width: 0; }
+
+.kb-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kb-actions { flex: none; display: flex; gap: var(--s-1); }
+.kb-actions:empty { display: none; }
+
+.kb-btn { font-size: 11px; padding: 0 7px; line-height: 18px; gap: var(--s-1); }
+.kb-btn .i { width: 12px; height: 12px; }
+.kb-btn.icon-only { padding: 0 5px; }
+.kb-write { color: var(--violet); border-color: #3a2f52; }
+.kb-relaunch { color: var(--accent); border-color: var(--accent); }
+
+.kb-sub { gap: 6px; }
+
+.kb-chip {
+  flex: none;
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  padding: 0 7px;
+  border-radius: var(--r-pill);
+  color: var(--proj);
+  border: 1px solid color-mix(in srgb, var(--proj) 40%, transparent);
+  background: color-mix(in srgb, var(--proj) 10%, transparent);
+}
+
+.kb-chip.none { --proj: var(--grey); }
+
+.kb-cwd {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--fg-dim);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  /* keep the tail of long paths visible, like .tile-cwd */
+  direction: rtl;
+  unicode-bidi: plaintext;
+  text-align: left;
+}
+
+.kb-meta { flex: none; color: var(--grey); font-size: 11px; }
+
+.kb-last {
+  color: var(--fg-dim);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------ motion */
+
+/* Every transition and animation below is opt-in: nothing moves for anyone
+   who asked for reduced motion, and app.js checks the same query before it
+   plays tile open/close or the "Ordenar" glide. Movement is transform and
+   opacity only; hover feedback changes colour. */
+@media (prefers-reduced-motion: no-preference) {
+  /* buttons and rows: colour/opacity feedback */
+  .bar-btn,
+  .tab,
+  .icon-btn,
+  .vs-btn,
+  .dropdown button,
+  .tile-kill,
+  .tile-lock,
+  .w-btn,
+  .sb-row,
+  .sb-group-head,
+  .sb-trash,
+  .kb-card,
+  #picker-list li,
+  .pk-open {
+    transition:
+      color var(--dur-fast) ease,
+      background-color var(--dur-fast) ease,
+      border-color var(--dur-fast) ease,
+      opacity var(--dur-fast) ease;
+  }
+
+  /* Sidebar and kanban are rebuilt on every sessions push; for a moment after
+     each rebuild the rows skip their transitions, or the row under a resting
+     pointer would fade its hover back in once a second. */
+  .ui-settling .sb-row,
+  .ui-settling .sb-group-head,
+  .ui-settling .sb-trash,
+  .ui-settling .kb-card { transition: none; }
+
+  /* focused tile: the ring eases in and out */
+  .tile {
+    transition:
+      box-shadow var(--dur) var(--ease-out),
+      border-color var(--dur) var(--ease-out),
+      outline-color var(--dur-fast) var(--ease-out);
+  }
+
+  /* tile open (first time in the DOM) and close (its stand-in) */
+  .tile.tile-enter {
+    transform-origin: center;
+    animation: tile-in var(--dur) var(--ease-out) both;
+  }
+
+  .tile.tile-leave {
+    transform-origin: center;
+    animation: tile-out var(--dur-fast) var(--ease-in) both;
+  }
+
+  /* Sidebar: slides on transform, labels fade, the rail fades in once the
+     panel is nearly home. .sb-anim arrives after the first frame, so the
+     stored state applies at load without a slide. */
+  #sidebar.sb-anim { transition: transform var(--dur) var(--ease-out); }
+
+  #sidebar.sb-anim .sb-brand,
+  #sidebar.sb-anim .sb-body {
+    transition: opacity var(--dur) var(--ease-out), visibility 0s linear 0s;
+  }
+
+  #sidebar.sb-anim.collapsed .sb-brand,
+  #sidebar.sb-anim.collapsed .sb-body {
+    transition: opacity var(--dur-fast) var(--ease-in), visibility 0s linear var(--dur-fast);
+  }
+
+  #sidebar.sb-anim .sb-rail {
+    transition: opacity var(--dur-fast) var(--ease-in), visibility 0s linear var(--dur-fast);
+  }
+
+  #sidebar.sb-anim.collapsed .sb-rail {
+    transition: opacity var(--dur) var(--ease-out) 80ms, visibility 0s linear 0s;
+  }
+
+  /* working -> idle highlight: fade in, hold, fade out (see .done above) */
+  .sb-row.done::before,
+  .sb-group-head.done::before,
+  .kb-card.done::before {
+    animation: done-flash var(--flash-ms, 3000ms) ease both;
+    animation-delay: var(--flash-delay, 0ms);
+  }
+
+  /* status dots breathe only while working; app.js phase-locks them */
+  .dot.working { animation: dot-pulse 2s ease-in-out infinite; }
+  .kb-head .dot.working { animation: none; }
+
+  /* kanban cards that are new to their column */
+  .kb-card.kb-enter {
+    animation: kb-in var(--dur-fast) var(--ease-out) both;
+    animation-delay: var(--stagger, 0ms);
+  }
+
+  /* toast: slides up and fades in, drops back and fades out */
+  .toast {
+    transition:
+      opacity var(--dur) var(--ease-out),
+      transform var(--dur) var(--ease-out),
+      visibility 0s linear 0s;
+  }
+
+  .toast.hidden {
+    transition:
+      opacity var(--dur-fast) var(--ease-in),
+      transform var(--dur-fast) var(--ease-in),
+      visibility 0s linear var(--dur-fast);
+  }
+
+  #threads { transition: opacity var(--dur-fast) ease; }
+}
+
+@keyframes tile-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes tile-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: scale(0.96); }
+}
+
+@keyframes done-flash {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes dot-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes kb-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}

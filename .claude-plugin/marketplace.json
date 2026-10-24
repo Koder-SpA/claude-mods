@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Claude Code mods by Koder SpA",
-    "version": "3.0.0"
+    "version": "3.1.0"
   },
   "plugins": [
     {
@@ -37,6 +37,21 @@
         "effort",
         "context",
         "cost"
+      ]
+    },
+    {
+      "name": "board",
+      "source": "./board",
+      "description": "Infinite-canvas workspace for Claude Code: see and drive every live session and terminal on a local board at localhost:7777. Local-first; nothing leaves your machine.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": [
+        "canvas",
+        "workspaces",
+        "sessions",
+        "terminals",
+        "tmux",
+        "dashboard"
       ]
     }
   ]
