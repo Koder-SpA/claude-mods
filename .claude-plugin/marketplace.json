@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Claude Code mods by Koder SpA",
-    "version": "3.1.0"
+    "version": "3.2.0"
   },
   "plugins": [
     {
@@ -52,6 +52,21 @@
         "terminals",
         "tmux",
         "dashboard"
+      ]
+    },
+    {
+      "name": "harness",
+      "source": "./harness",
+      "description": "Koder Engineering Standard: generates the full documentation harness (product, database, agent-ops) in any project — detect, confirm, write. Docs built for agents, not just humans.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": [
+        "documentation",
+        "harness",
+        "agents",
+        "prd",
+        "architecture",
+        "standards"
       ]
     }
   ]

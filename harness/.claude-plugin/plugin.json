@@ -1,0 +1,21 @@
+{
+  "name": "harness",
+  "displayName": "Harness",
+  "version": "1.0.0",
+  "description": "Koder Engineering Standard: generates the full documentation harness (product, database, agent-ops) in any project — detect, confirm, write. Docs built for agents, not just humans.",
+  "author": {
+    "name": "Koder SpA",
+    "url": "https://koderspa.com"
+  },
+  "homepage": "https://github.com/Koder-SpA/claude-mods",
+  "repository": "https://github.com/Koder-SpA/claude-mods",
+  "license": "MIT",
+  "keywords": [
+    "documentation",
+    "harness",
+    "agents",
+    "prd",
+    "architecture",
+    "standards"
+  ]
+}
