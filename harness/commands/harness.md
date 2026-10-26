@@ -58,7 +58,9 @@ default:
 2. **Repos / módulos** — cuáles existen (web, app, backend, backoffice, …) y qué
    hace cada uno en una línea.
 3. **MCPs** — cuáles usa el proyecto (Atlassian, Figma, Supabase, …) y para qué.
-   Van a `AGENTS.md` y a `SECURITY-AND-PERMISSIONS.md`.
+   Van a `AGENTS.md` y a `SECURITY-AND-PERMISSIONS.md`. Si el proyecto usa Jira
+   pero no tiene `.mcp.json` (o no registra el MCP de Atlassian), ofrecer
+   crearlo/completarlo con el servidor oficial de Atlassian Rovo.
 4. **Jira (opcional)** — cloudId, project key y mapa de epics (módulo → epic).
    Si lo entregan, también se genera la skill `jira-commit` del proyecto.
 5. **Base de datos** — motor, herramienta de migraciones, y si aplica RLS.
@@ -89,6 +91,7 @@ docs/operations/OPERATIONS-RUNBOOK.md
 AGENTS.md                                     # root
 <module>/AGENTS.md                            # one per web/app/backend/backoffice dir
 .claude/skills/jira-commit/SKILL.md           # only if Jira data was given
+.mcp.json                                     # only if missing/incomplete and the user confirmed it
 ```
 
 Rules:
@@ -107,6 +110,21 @@ Rules:
   table `| Módulo del cambio | Epic padre |`), `{{site}}` and `{{project}}`. If `${CLAUDE_PLUGIN_ROOT}` is not
   expanded, resolve this plugin's directory (the folder holding
   `commands/harness.md`). No placeholder may survive in the output.
+- **`.mcp.json`**: when the user confirmed Jira/Atlassian and the file is missing
+  (or lacks the server), write/merge this entry — merge, never replace other
+  servers already present, and never write tokens (the OAuth flow runs on first
+  use via `/mcp`):
+
+  ```json
+  {
+    "mcpServers": {
+      "atlassian": { "type": "sse", "url": "https://mcp.atlassian.com/v1/sse" }
+    }
+  }
+  ```
+
+  Other confirmed MCPs are only documented in `AGENTS.md`; their `.mcp.json`
+  entries are added solely if the user hands over the exact server config.
 - Do not run migrations, install packages, or touch code. Docs only.
 
 ### 4. Close with the pre-build gate
