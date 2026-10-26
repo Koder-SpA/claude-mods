@@ -34,6 +34,7 @@ Inspect, without modifying anything:
 | Name, stack | `package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `composer.json` | project name, framework, scripts (`test`, `lint`, `build`) |
 | Repos / modules | top-level dirs named `web`, `app`, `frontend`, `backend`, `api`, `backoffice`, `admin`, `mobile`; nested `.git` dirs; `.gitmodules`; workspaces in `package.json` / `pnpm-workspace.yaml` / `turbo.json` | single repo vs multi-module |
 | Existing docs | `docs/`, `README.md`, `CLAUDE.md`, `AGENTS.md` (root and per module) | what already exists and must not be clobbered |
+| Claude config | `.claude/` per repo: `agents/`, `commands/`, `rules/`, `skills/`, `settings.json`, `settings.local.json`; `.agents/` | existing agent setup to respect and reference, never recreate |
 | MCP servers | `.mcp.json`, `.claude/settings*.json` (`enabledMcpjsonServers`) | Atlassian, Figma, Supabase, Vercel, etc. |
 | Database | `supabase/` (`config.toml`, `migrations/`), `prisma/schema.prisma`, `drizzle.config.*`, `alembic.ini`, `*.sql` migrations, `docker-compose*.yml` services | engine, migration tool, whether RLS applies (Supabase/Postgres policies) |
 | Deploy | `vercel.json`, `render.yaml`, `netlify.toml`, `fly.toml`, `Dockerfile`, `.github/workflows/` | deploy targets and CI |
@@ -56,16 +57,24 @@ default:
 
 1. **Proyecto y cliente** — nombre del producto y del cliente.
 2. **Repos / módulos** — cuáles existen (web, app, backend, backoffice, …) y qué
-   hace cada uno en una línea.
-3. **MCPs** — cuáles usa el proyecto (Atlassian, Figma, Supabase, …) y para qué.
+   hace cada uno en una línea. Si la detección sugiere varios repos/módulos pero
+   no es concluyente (p. ej. solo hay uno clonado), preguntar explícitamente si
+   el proyecto tiene más repos que no están en disco; eso decide si se genera
+   `API-CONTRACTS.md` y un `AGENTS.md` por módulo.
+3. **Convención AGENTS.md / CLAUDE.md** — si el repo ya usa `AGENTS.md` como
+   fuente única con `CLAUDE.md` conteniendo solo `@AGENTS.md`, mantener ese
+   patrón: el harness escribe/completa `AGENTS.md` y deja `CLAUDE.md` como
+   referencia. Si no existe convención, proponer ese mismo patrón. Nunca
+   duplicar contenido entre ambos.
+4. **MCPs** — cuáles usa el proyecto (Atlassian, Figma, Supabase, …) y para qué.
    Van a `AGENTS.md` y a `SECURITY-AND-PERMISSIONS.md`. Si el proyecto usa Jira
    pero no tiene `.mcp.json` (o no registra el MCP de Atlassian), ofrecer
    crearlo/completarlo con el servidor oficial de Atlassian Rovo.
-4. **Jira (opcional)** — cloudId, project key y mapa de epics (módulo → epic).
+5. **Jira (opcional)** — cloudId, project key y mapa de epics (módulo → epic).
    Si lo entregan, también se genera la skill `jira-commit` del proyecto.
-5. **Base de datos** — motor, herramienta de migraciones, y si aplica RLS.
+6. **Base de datos** — motor, herramienta de migraciones, y si aplica RLS.
    "Sin base de datos" es una respuesta válida.
-6. **Deploy** — destinos por entorno (dev / staging / prod).
+7. **Deploy** — destinos por entorno (dev / staging / prod).
 
 Do not write anything until the user has confirmed or corrected these answers.
 
