@@ -34,7 +34,7 @@ Inspect, without modifying anything:
 | Name, stack | `package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `composer.json` | project name, framework, scripts (`test`, `lint`, `build`) |
 | Repos / modules | top-level dirs named `web`, `app`, `frontend`, `backend`, `api`, `backoffice`, `admin`, `mobile`; nested `.git` dirs; `.gitmodules`; workspaces in `package.json` / `pnpm-workspace.yaml` / `turbo.json` | single repo vs multi-module |
 | Existing docs | `docs/`, `README.md`, `CLAUDE.md`, `AGENTS.md` (root and per module) | what already exists and must not be clobbered |
-| Claude config | `.claude/` per repo: `agents/`, `commands/`, `rules/`, `skills/`, `settings.json`, `settings.local.json`; `.agents/` | existing agent setup to respect and reference, never recreate |
+| Claude config | `.claude/` per repo: `agents/`, `commands/`, `rules/`, `skills/`, `settings.json`, `settings.local.json`; `.agents/`; `skills-lock.json` at repo root | existing agent setup — anything present is respected and never recreated; anything missing (role agents, `feature`/`hotfix` commands, `settings.json` hook+permissions, `skills-lock.json`) is offered in step 3 |
 | MCP servers | `.mcp.json`, `.claude/settings*.json` (`enabledMcpjsonServers`) | Atlassian, Figma, Supabase, Vercel, etc. |
 | Database | `supabase/` (`config.toml`, `migrations/`), `prisma/schema.prisma`, `drizzle.config.*`, `alembic.ini`, `*.sql` migrations, `docker-compose*.yml` services | engine, migration tool, whether RLS applies (Supabase/Postgres policies) |
 | Deploy | `vercel.json`, `render.yaml`, `netlify.toml`, `fly.toml`, `Dockerfile`, `.github/workflows/` | deploy targets and CI |
@@ -75,6 +75,16 @@ default:
 6. **Base de datos** — motor, herramienta de migraciones, y si aplica RLS.
    "Sin base de datos" es una respuesta válida.
 7. **Deploy** — destinos por entorno (dev / staging / prod).
+8. **Capa ejecutable** — si el repo usa Claude Code y falta algo de
+   `.claude/agents`, `commands/{feature,hotfix}.md`, `settings.json` (hook +
+   permissions) o `skills-lock.json`, preguntar si generarlo. Default: sí, si
+   ya existe `.claude/` con al menos un agente o skill propia (indica que el
+   repo ya trabaja con este patrón); de lo contrario preguntar primero.
+9. **Ciclo autónomo (opcional)** — solo si el usuario va a correr tareas
+   programadas que tomen tickets sin supervisión por ticket. Si sí: confirmar
+   el nombre del estado "por hacer" en Jira (para el JQL) y el canal de aviso
+   cuando el agente se bloquea (correo, Slack, …). Si no, se omite toda esta
+   sección en los docs generados.
 
 Do not write anything until the user has confirmed or corrected these answers.
 
@@ -101,6 +111,10 @@ AGENTS.md                                     # root
 <module>/AGENTS.md                            # one per web/app/backend/backoffice dir
 .claude/skills/jira-commit/SKILL.md           # only if Jira data was given
 .mcp.json                                     # only if missing/incomplete and the user confirmed it
+.claude/agents/{leader,spec-author,implementer,reviewer}.md   # only if confirmed in Q8 and missing
+.claude/commands/{feature,hotfix}.md                           # only if confirmed in Q8 and missing
+.claude/settings.json                                          # only if confirmed in Q8 and missing — hook tailored to the detected stack
+skills-lock.json                                                # only if confirmed in Q8 and missing, and at least one imported (non-marketplace) skill exists
 ```
 
 Rules:
@@ -134,7 +148,22 @@ Rules:
 
   Other confirmed MCPs are only documented in `AGENTS.md`; their `.mcp.json`
   entries are added solely if the user hands over the exact server config.
-- Do not run migrations, install packages, or touch code. Docs only.
+- **Executable layer** (`.claude/agents`, `commands`, `settings.json`,
+  `skills-lock.json`): only from the skill's skeletons, only files that do not
+  exist yet, tailored to the detected stack (the `settings.json` hook runs the
+  real verification command for this repo — `tsc`, `go vet`, `pytest`, …,
+  never a placeholder). `.claude/rules/*.md` are not auto-generated beyond a
+  skeleton note in `AGENTS.md` pointing at the pattern — the actual rule files
+  are domain-specific (auth, payments, booking, …) and only the client/agent
+  working the repo knows which ones apply; do not invent rule files with no
+  content.
+- **Ciclo autónomo** (only if confirmed in Q9): write the labels convention and
+  JQL buckets into `OPERATIONS-RUNBOOK.md` and `SECURITY-AND-PERMISSIONS.md`
+  using the skill's skeletons. This command never creates the Jira labels
+  itself — it only documents the convention; the user adds the three labels
+  (`agent-claimed`, `agent-blocked`, `agent-pr-open`) in Jira.
+- Do not run migrations, install packages, or touch code. Docs and project
+  configuration only — no application code is written by this command.
 
 ### 4. Close with the pre-build gate
 

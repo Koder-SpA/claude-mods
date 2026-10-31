@@ -46,6 +46,14 @@ to the client.
 | Datos (only with a DB) | `docs/database/data-model.md`, `schema.md`, `migrations.md`, `rls-policies.md` (only with RLS), `seed-data.md` |
 | Agent-ops | `AGENTS.md` (root + one per module) · `docs/engineering/QUALITY-AND-DELIVERY.md`, `EXECUTION-PROTOCOL.md`, `SECURITY-AND-PERMISSIONS.md` · `docs/operations/OPERATIONS-RUNBOOK.md` |
 | Jira (optional) | `.claude/skills/jira-commit/SKILL.md`, rendered for the project's cloudId, key and epics |
+| Executable (optional, per repo, only what's missing) | `.claude/agents/{leader,spec-author,implementer,reviewer}.md`, `.claude/commands/{feature,hotfix}.md`, `.claude/settings.json` (hook tailored to the stack + permissions), `skills-lock.json` |
+
+If the project will run unattended scheduled runs against Jira tickets, it also
+documents (never configures Jira itself) an **autonomous cycle** convention in
+`OPERATIONS-RUNBOOK.md`/`SECURITY-AND-PERMISSIONS.md`: three labels
+(`agent-claimed`/`agent-blocked`/`agent-pr-open`, no Jira workflow changes) and
+priority-bucket JQL that respects the client's manual backlog order within each
+priority tier.
 
 Generated content is in Spanish; filenames are in English.
 
