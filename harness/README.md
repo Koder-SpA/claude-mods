@@ -20,6 +20,7 @@ that owns anything else. Built for agents, readable by humans.
 ```
 /harness          # detect, confirm, write
 /harness status   # audit: missing docs, open TODOs, stale docs, gate
+/harness routine  # create/update the scheduled cloud routine from ROUTINE-PROMPT.md
 ```
 
 `/harness` works in three steps:
@@ -53,7 +54,13 @@ documents (never configures Jira itself) an **autonomous cycle** convention in
 `OPERATIONS-RUNBOOK.md`/`SECURITY-AND-PERMISSIONS.md`: three labels
 (`agent-claimed`/`agent-blocked`/`agent-pr-open`, no Jira workflow changes) and
 priority-bucket JQL that respects the client's manual backlog order within each
-priority tier.
+priority tier — plus `docs/operations/ROUTINE-PROMPT.md` (the full prompt for
+the scheduled routine) and `scripts/jira-cli.sh`, a wrapper around `acli` (the
+official Atlassian CLI) so the routine never depends on which MCP happens to
+be connected in that execution — MCP is interactive-session-bound and not
+multi-site; a routine running unattended, possibly for a client on a different
+Jira site than the one connected right now, needs its own site/project via
+plain env vars instead.
 
 Generated content is in Spanish; filenames are in English.
 

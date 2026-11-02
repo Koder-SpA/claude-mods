@@ -1,11 +1,13 @@
 ---
 description: Generate (or audit) the Koder Engineering Standard documentation harness in this project
-argument-hint: "[status]"
+argument-hint: "[status|routine]"
 ---
 
 # Harness
 
-Argument: `$ARGUMENTS` (empty = generate, `status` = audit).
+Argument: `$ARGUMENTS` (empty = generate, `status` = audit, `routine` =
+create/update the scheduled cloud routine from this project's
+`docs/operations/ROUTINE-PROMPT.md`).
 
 Load the `harness` skill first. It holds the standard, the one question each doc
 answers, and the skeleton for every file. This command is the procedure; the
@@ -115,6 +117,8 @@ AGENTS.md                                     # root
 .claude/commands/{feature,hotfix}.md                           # only if confirmed in Q8 and missing
 .claude/settings.json                                          # only if confirmed in Q8 and missing — hook tailored to the detected stack
 skills-lock.json                                                # only if confirmed in Q8 and missing, and at least one imported (non-marketplace) skill exists
+docs/operations/ROUTINE-PROMPT.md                               # only if confirmed in Q9 — the full prompt for the scheduled routine, cross-repo table filled from this project's AGENTS.md
+scripts/jira-cli.sh                                             # only if confirmed in Q9 — copied from this plugin's own scripts/jira-cli.sh, with JIRA_SITE/JIRA_PROJECT_KEY filled in
 ```
 
 Rules:
@@ -203,3 +207,32 @@ take to the client.
 5. Output one compact table (file, state, TODOs, stale) followed by the gate, and
    say which gate items block building. Do not edit anything; suggest
    `/harness` to fill the gaps.
+
+---
+
+## `/harness routine` — create/update the scheduled cloud routine
+
+Only when `docs/operations/ROUTINE-PROMPT.md` exists (it was confirmed in Q9
+and written by `/harness`) and carries no `<!-- TODO` markers — if it still
+has TODOs, stop and say which ones block this, same spirit as the pre-build
+gate.
+
+1. Read `docs/operations/ROUTINE-PROMPT.md` in full.
+2. Confirm with the user: routine name (default: project name), how often it
+   fires (the ticket-claim JQL already limits it to one unclaimed ticket per
+   run, so an interval of a few hours is reasonable — ask, do not assume), and
+   whether the first run should fire on schedule or wait for an explicit
+   manual trigger. Default to **manual first run**: never let a brand-new
+   routine open its first real PR unattended before the user has watched one
+   cycle.
+3. Use the native `schedule` capability (cloud scheduled agents / routines) to
+   create or update the routine, passing the full content of
+   `ROUTINE-PROMPT.md` as its prompt verbatim — do not summarize or shorten it,
+   the routine has no other source of the cross-repo table, the JQL buckets or
+   the label rules.
+4. Report back: routine name, interval, next run time (or "manual" if deferred),
+   and remind the user this is the mechanism that will eventually open real PRs
+   against their repos unattended — the first cycle should be watched.
+
+This command never runs the routine's content itself, never opens a PR, and
+never touches Jira — it only registers the routine with the scheduler.

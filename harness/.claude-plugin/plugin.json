@@ -1,7 +1,7 @@
 {
   "name": "harness",
   "displayName": "Harness",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Koder Engineering Standard: generates the full documentation harness (product, database, agent-ops, executable .claude/ layer) in any project — detect, confirm, write. Docs built for agents, not just humans.",
   "author": {
     "name": "Koder SpA",

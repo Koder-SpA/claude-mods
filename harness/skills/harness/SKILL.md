@@ -165,6 +165,19 @@ del cliente — ningún estado ni transición nueva. Todo el control es con
 **labels** (campo libre, sin permisos de admin) y toda la decisión de orden es
 **JQL**, no la narrativa del agente.
 
+### Por qué no por MCP directo
+
+Una rutina de Claude Code (`claude.ai/code/routines`) no es la misma sesión
+interactiva que usás para hablar con Claude: no hay garantía de que el MCP de
+Atlassian de esa sesión siga conectado al site correcto, y cada cliente puede
+vivir en un site Jira distinto (un MCP no es multi-site dentro de una rutina).
+Por eso la consulta de JQL, los labels y los comentarios del ciclo autónomo se
+hacen con `scripts/jira-cli.sh` (wrapper de `acli`, el CLI oficial de
+Atlassian — `brew tap atlassian/acli && brew install acli`), no con el MCP: el
+binario y sus credenciales por site viven en el entorno de ejecución de la
+rutina, no en la sesión. El MCP de Atlassian queda para trabajo interactivo
+(vos conversando con Claude), nunca para la rutina programada.
+
 ### Labels de ciclo
 
 | Label | Significa |
