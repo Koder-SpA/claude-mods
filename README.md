@@ -15,7 +15,7 @@ Claude Code plugins by [Koder SpA](https://koderspa.com).
 | [`statusline`](./statusline) | Context, rate-limit and inventory gauges in the status line |
 | [`task-router`](./task-router) | Delegates each sub-task to the model and effort that fit your plan |
 | [`board`](./board) | Infinite canvas at `localhost:7777` to see and drive every live session and terminal |
-| [`harness`](./harness) | Writes the Koder Engineering Standard docs (product, database, agent-ops) into your project |
+| [`harness`](./harness) | Writes the Koder Engineering Standard docs (product, database, agent-ops) into your project, and the CI/CD pipeline with `/cicd` |
 
 ```
 /plugin install statusline@koderspa

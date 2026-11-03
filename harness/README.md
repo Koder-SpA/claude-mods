@@ -21,6 +21,9 @@ that owns anything else. Built for agents, readable by humans.
 /harness          # detect, confirm, write
 /harness status   # audit: missing docs, open TODOs, stale docs, gate
 /harness routine  # create/update the scheduled cloud routine from ROUTINE-PROMPT.md
+
+/cicd             # write the CI/CD pipeline this repo is missing
+/cicd status      # audit the existing one and report findings
 ```
 
 `/harness` works in three steps:
@@ -63,6 +66,23 @@ Jira site than the one connected right now, needs its own site/project via
 plain env vars instead.
 
 Generated content is in Spanish; filenames are in English.
+
+## `/cicd`
+
+The standard does not end at the docs: a release that depends on someone
+remembering the steps is not a standard. `/cicd` writes the pipeline — verify on
+every push, deploy only from the release branch, a health check that exercises
+the application rather than the process, and a rollback by immutable tag.
+
+| File | For |
+|---|---|
+| `assets/ci-node.yml` | Lint, types, tests, build and a dependency audit |
+| `assets/cd-docker.yml` | Image, registry, approved deploy and health check |
+| `assets/cd-expo.yml` | Mobile build and store submission |
+| `references/strategies.md` | Rolling, blue-green, canary and how to roll back |
+| `references/gotchas.md` | Real failures where the pipeline stayed green and nothing shipped |
+
+It starts with CI. A repo with no tests gains nothing from shipping on its own.
 
 ## Rules it carries into every project
 
