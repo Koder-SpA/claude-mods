@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Claude Code mods by Koder SpA",
-    "version": "3.2.0"
+    "version": "3.3.0"
   },
   "plugins": [
     {
@@ -57,8 +57,8 @@
     {
       "name": "harness",
       "source": "./harness",
-      "description": "Koder Engineering Standard: generates the full documentation harness (product, database, agent-ops) in any project — detect, confirm, write. Docs built for agents, not just humans.",
-      "version": "1.0.0",
+      "description": "Koder Engineering Standard: generates the full documentation harness (product, database, agent-ops) in any project — detect, confirm, write. Plus /cicd, which writes and audits the delivery pipeline.",
+      "version": "1.3.0",
       "category": "productivity",
       "keywords": [
         "documentation",
@@ -66,7 +66,11 @@
         "agents",
         "prd",
         "architecture",
-        "standards"
+        "standards",
+        "ci",
+        "cd",
+        "pipeline",
+        "deploy"
       ]
     }
   ]

@@ -1,0 +1,64 @@
+# CI — responde: ¿este código se puede mergear?
+# Ajusta node-version, el gestor de paquetes y los scripts a los del repo.
+name: CI
+
+on:
+  push:
+    branches: [dev, master, main]
+  pull_request:
+
+concurrency:
+  # Una corrida por rama: un push nuevo cancela el anterior.
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      # Cada paso es una pregunta distinta. Ninguno lleva continue-on-error:
+      # un paso que no puede fallar no verifica nada.
+      - name: Lint
+        run: pnpm lint
+
+      - name: Tipos
+        run: pnpm tsc --noEmit
+
+      - name: Tests
+        run: pnpm test -- --ci
+
+      - name: Build
+        run: pnpm build
+
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Falla solo ante vulnerabilidades altas: si falla por todo, se ignora.
+      - name: Vulnerabilidades
+        run: pnpm audit --audit-level high

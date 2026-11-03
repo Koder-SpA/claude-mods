@@ -1,8 +1,8 @@
 {
   "name": "harness",
   "displayName": "Harness",
-  "version": "1.2.0",
-  "description": "Koder Engineering Standard: generates the full documentation harness (product, database, agent-ops, executable .claude/ layer) in any project — detect, confirm, write. Docs built for agents, not just humans.",
+  "version": "1.3.0",
+  "description": "Koder Engineering Standard: generates the full documentation harness (product, database, agent-ops, executable .claude/ layer) in any project — detect, confirm, write. Plus /cicd, which writes and audits the delivery pipeline. Docs built for agents, not just humans.",
   "author": {
     "name": "Koder SpA",
     "url": "https://koderspa.com"
@@ -16,6 +16,10 @@
     "agents",
     "prd",
     "architecture",
-    "standards"
+    "standards",
+    "ci",
+    "cd",
+    "pipeline",
+    "deploy"
   ]
 }
