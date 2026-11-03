@@ -16,12 +16,14 @@ Claude Code plugins by [Koder SpA](https://koderspa.com).
 | [`task-router`](./task-router) | Delegates each sub-task to the model and effort that fit your plan |
 | [`board`](./board) | Infinite canvas at `localhost:7777` to see and drive every live session and terminal |
 | [`harness`](./harness) | Writes the Koder Engineering Standard docs (product, database, agent-ops) into your project |
+| [`cicd`](./cicd) | Generates and audits the CI/CD pipeline: verify on every push, deploy from the release branch, roll back by tag |
 
 ```
 /plugin install statusline@koderspa
 /plugin install task-router@koderspa
 /plugin install board@koderspa
 /plugin install harness@koderspa
+/plugin install cicd@koderspa
 ```
 
 Each plugin has its own README, its own version and its own uninstall. None

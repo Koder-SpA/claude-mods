@@ -1,0 +1,21 @@
+{
+  "name": "cicd",
+  "displayName": "CI/CD",
+  "version": "1.0.0",
+  "description": "Genera y audita pipelines de CI/CD en cualquier repo: verificación en cada push, despliegue por rama de release, health check que prueba la aplicación y rollback por etiqueta. Plantillas para Node, contenedor y app móvil.",
+  "author": {
+    "name": "Koder SpA",
+    "url": "https://koderspa.com"
+  },
+  "homepage": "https://github.com/Koder-SpA/claude-mods",
+  "repository": "https://github.com/Koder-SpA/claude-mods",
+  "license": "MIT",
+  "keywords": [
+    "ci",
+    "cd",
+    "pipeline",
+    "github-actions",
+    "deploy",
+    "rollback"
+  ]
+}

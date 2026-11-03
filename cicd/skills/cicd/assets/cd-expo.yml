@@ -1,0 +1,53 @@
+# CD móvil — build y envío a las tiendas con EAS.
+# Va en su propio workflow: una app no comparte job con la web.
+# Requiere el secreto EXPO_TOKEN.
+name: CD app
+
+on:
+  workflow_dispatch:
+    inputs:
+      canal:
+        description: Canal de EAS
+        type: choice
+        options: [preview, production]
+        default: preview
+      enviar:
+        description: Enviar a las tiendas al terminar el build
+        type: boolean
+        default: false
+
+concurrency:
+  group: cd-app-${{ inputs.canal }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - run: npm ci
+
+      - name: Build
+        run: eas build --platform all --profile ${{ inputs.canal }} --non-interactive --wait
+
+      - name: Enviar a las tiendas
+        if: ${{ inputs.enviar }}
+        run: eas submit --platform all --profile ${{ inputs.canal }} --non-interactive --latest
+
+      - name: Estado de los envíos
+        # Un build correcto no significa que la tienda lo recibió: el envío
+        # falla aparte y en silencio si no se mira.
+        if: ${{ inputs.enviar }}
+        run: eas submit:list --limit 2 --non-interactive

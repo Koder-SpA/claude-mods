@@ -1,0 +1,81 @@
+# CD — responde: ¿esto se puede publicar?
+# Construye la imagen, la publica, despliega y comprueba que la app responde.
+# Requiere los secretos: REGISTRY_USER, REGISTRY_TOKEN, DEPLOY_HOOK_URL.
+name: CD
+
+on:
+  push:
+    # Solo la rama de release despliega. Sin este filtro, cualquier push publica.
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  # Nunca dos despliegues a la vez sobre el mismo entorno.
+  group: cd-production
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: meta
+        # El commit es la etiqueta: cada despliegue se puede rastrear y revertir.
+        run: echo "tag=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ secrets.REGISTRY_USER }}
+          password: ${{ secrets.REGISTRY_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ steps.meta.outputs.tag }}
+            ${{ env.IMAGE }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Entorno protegido: GitHub pide aprobación antes de correr este job.
+    # Quítalo solo cuando pases a despliegue continuo.
+    environment:
+      name: production
+      url: https://example.com
+
+    steps:
+      - name: Desplegar
+        run: |
+          curl --fail --silent --show-error -X POST \
+            "${{ secrets.DEPLOY_HOOK_URL }}" \
+            -H 'Content-Type: application/json' \
+            -d "{\"tag\":\"${{ needs.build.outputs.tag }}\"}"
+
+      - name: Health check
+        # Comprueba una ruta real y su contenido. Un 200 de la raíz miente
+        # cuando hay catch-all: el servidor responde aunque la app esté rota.
+        run: |
+          for intento in $(seq 1 10); do
+            cuerpo=$(curl --silent --max-time 10 https://example.com/api/health || true)
+            if printf '%s' "$cuerpo" | grep -q '"status":"ok"'; then
+              echo "Sano en el intento $intento"
+              exit 0
+            fi
+            echo "Intento $intento sin respuesta sana; reintento en 10s"
+            sleep 10
+          done
+          echo "La aplicación no respondió sana. Revierte con la etiqueta anterior."
+          exit 1

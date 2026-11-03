@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Claude Code mods by Koder SpA",
-    "version": "3.2.0"
+    "version": "3.3.0"
   },
   "plugins": [
     {
@@ -67,6 +67,21 @@
         "prd",
         "architecture",
         "standards"
+      ]
+    },
+    {
+      "name": "cicd",
+      "source": "./cicd",
+      "description": "Genera y audita pipelines de CI/CD en cualquier repo: verificacion en cada push, despliegue por rama de release, health check que prueba la aplicacion y rollback por etiqueta.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": [
+        "ci",
+        "cd",
+        "pipeline",
+        "github-actions",
+        "deploy",
+        "rollback"
       ]
     }
   ]
