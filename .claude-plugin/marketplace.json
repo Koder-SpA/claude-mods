@@ -109,7 +109,7 @@
       "name": "agente-cliente",
       "source": "./agente-cliente",
       "description": "Configures the AI customer-service agent (WhatsApp, Instagram, web chat) for a new client business in Lazzo with the 4D method from Anthropic's AI Fluency course: delegation, product, process and performance descriptions, tests on real conversations, and diligence (failure modes, rollout, disclosure). Produces a client spec and loads it where the agent's configuration lives.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "productivity",
       "keywords": [
         "lazzo",

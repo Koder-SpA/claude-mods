@@ -7,7 +7,7 @@ from Anthropic's "AI Fluency for Small Businesses" course.
 - Skill: `agente-cliente` (triggers on "configurar agente para un cliente",
   "onboarding de cliente en Lazzo", "prompt del agente de un negocio").
 - Output: a client spec (`template.md` is the fill-in form) and the agent's
-  configuration loaded into Lazzo's agent draft.
+  configuration loaded where the product stores it.
 - Never invents prices or hours: it leaves placeholders and lists what is missing.
 
 ```

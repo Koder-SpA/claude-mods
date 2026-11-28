@@ -3,7 +3,7 @@ name: agente-cliente
 description: "Trigger: configurar agente para un cliente, onboarding de cliente en Lazzo, prompt del agente de un negocio, base de conocimiento del cliente. Arma la especificación del agente de atención (WhatsApp, Instagram, web chat) de un negocio nuevo con el método 4D de Anthropic: delegación, descripciones de producto, proceso y desempeño, pruebas con conversaciones reales y diligencia; luego la carga donde Lazzo guarda la configuración."
 ---
 
-Configura el agente de atención de un negocio cliente nuevo en Lazzo con el método 4D (Delegación, Descripción, Discernimiento, Diligencia). El entregable es una ficha del cliente (formato en [template.md](template.md)) y, después, esa ficha cargada en Lazzo. Detalle de cada carga y de los endpoints: [lazzo.md](lazzo.md).
+Configura el agente de atención de un negocio cliente nuevo en Lazzo con el método 4D (Delegación, Descripción, Discernimiento, Diligencia). El entregable es una ficha del cliente (formato en [template.md](template.md)) y, después, esa ficha cargada en Lazzo.
 
 Regla base: jamás inventes precios, horarios ni políticas. Si falta un dato, deja un placeholder `[FALTA: ...]` y lista lo que falta al final.
 
@@ -40,6 +40,6 @@ Pide 3 a 5 conversaciones pasadas del cliente (anonimizadas). Para cada una revi
 
 ## 6. Cargar en Lazzo
 
-Según el código de Lazzo (ver [lazzo.md](lazzo.md)): la configuración por cliente es el `AgentConfig` del agente, que se guarda como borrador con `PUT /agents/:id/draft`, se prueba en el simulador y se publica con `POST /agents/:id/publish`. Mapea la ficha a `context.business`, `limits`, `objections`, `escalation`, `extraRules`. No publiques sin que el usuario lo confirme. Si no puedes acceder a la instancia de Lazzo del cliente, dilo: "pedir al usuario dónde se carga".
+Cargar la especificación donde el producto guarda la configuración del agente por cliente. Los detalles de dónde se carga están en la memoria privada del usuario (Lazzo: carga de la configuración del agente); si no están, buscar en el repo del producto el schema de configuración del agente o preguntar al usuario. No publiques sin que el usuario lo confirme.
 
 Cierra con: ficha completa, lista de datos faltantes y estado de carga (borrador, probado, publicado).
