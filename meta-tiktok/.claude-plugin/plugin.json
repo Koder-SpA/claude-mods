@@ -1,0 +1,23 @@
+{
+  "name": "meta-tiktok",
+  "displayName": "Meta & TikTok apps",
+  "version": "1.0.0",
+  "description": "Sets up a project's Meta app (Messenger, Instagram, WhatsApp Embedded Signup with coexistence) and TikTok developer app (Login Kit, Content Posting, webhooks, sandbox), and connects client accounts to them. Never types passwords or codes, never publishes or submits for review without an explicit go, never prints secrets.",
+  "author": {
+    "name": "Koder SpA",
+    "url": "https://koderspa.com"
+  },
+  "homepage": "https://github.com/Koder-SpA/claude-mods",
+  "repository": "https://github.com/Koder-SpA/claude-mods",
+  "license": "MIT",
+  "keywords": [
+    "meta",
+    "facebook",
+    "instagram",
+    "whatsapp",
+    "tiktok",
+    "webhooks",
+    "oauth",
+    "integrations"
+  ]
+}

@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Claude Code mods by Koder SpA",
-    "version": "3.3.0"
+    "version": "3.4.0"
   },
   "plugins": [
     {
@@ -71,6 +71,23 @@
         "cd",
         "pipeline",
         "deploy"
+      ]
+    },
+    {
+      "name": "meta-tiktok",
+      "source": "./meta-tiktok",
+      "description": "Sets up a project's Meta app (Messenger, Instagram, WhatsApp Embedded Signup with coexistence) and TikTok developer app (Login Kit, Content Posting, webhooks, sandbox), and connects client accounts to them. Never types passwords or codes, never publishes or submits for review without an explicit go, never prints secrets.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": [
+        "meta",
+        "facebook",
+        "instagram",
+        "whatsapp",
+        "tiktok",
+        "webhooks",
+        "oauth",
+        "integrations"
       ]
     }
   ]
