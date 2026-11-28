@@ -16,12 +16,14 @@ Claude Code plugins by [Koder SpA](https://koderspa.com).
 | [`task-router`](./task-router) | Delegates each sub-task to the model and effort that fit your plan |
 | [`board`](./board) | Infinite canvas at `localhost:7777` to see and drive every live session and terminal |
 | [`harness`](./harness) | Writes the Koder Engineering Standard docs (product, database, agent-ops) into your project, and the CI/CD pipeline with `/cicd` |
+| [`meta-tiktok`](./meta-tiktok) | Sets up the Meta and TikTok developer apps of a project and connects client accounts to them |
 
 ```
 /plugin install statusline@koderspa
 /plugin install task-router@koderspa
 /plugin install board@koderspa
 /plugin install harness@koderspa
+/plugin install meta-tiktok@koderspa
 ```
 
 Each plugin has its own README, its own version and its own uninstall. None
