@@ -1,0 +1,22 @@
+{
+  "name": "cursos",
+  "displayName": "Anthropic Academy notes",
+  "version": "1.0.0",
+  "description": "Index and reading rules for the Anthropic Academy course notes in this folder (Claude API, MCP, Claude Code, Cowork, AI fluency, LLM limits). Tells Claude which note and section to read before building with the Claude API, MCP, tool use, prompt caching, evals, agents or Claude Code hooks and plugins, and which facts to re-check against current docs.",
+  "author": {
+    "name": "Koder SpA",
+    "url": "https://koderspa.com"
+  },
+  "homepage": "https://github.com/Koder-SpA/claude-mods",
+  "repository": "https://github.com/Koder-SpA/claude-mods",
+  "license": "MIT",
+  "keywords": [
+    "anthropic",
+    "claude-api",
+    "mcp",
+    "claude-code",
+    "courses",
+    "notes",
+    "reference"
+  ]
+}

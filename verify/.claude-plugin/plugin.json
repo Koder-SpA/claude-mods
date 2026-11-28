@@ -1,0 +1,21 @@
+{
+  "name": "verify",
+  "displayName": "Verify",
+  "version": "1.0.0",
+  "description": "Gate to run before declaring a code change finished: reads the real diff, flags weakened tests (skips, removed asserts, lowered coverage, updated snapshots) and out-of-scope files, and reports the CI checks it observed. Done means gates observed, never assumed.",
+  "author": {
+    "name": "Koder SpA",
+    "url": "https://koderspa.com"
+  },
+  "homepage": "https://github.com/Koder-SpA/claude-mods",
+  "repository": "https://github.com/Koder-SpA/claude-mods",
+  "license": "MIT",
+  "keywords": [
+    "verification",
+    "ci",
+    "pull-request",
+    "tests",
+    "review",
+    "quality"
+  ]
+}

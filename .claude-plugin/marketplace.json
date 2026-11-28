@@ -89,6 +89,53 @@
         "oauth",
         "integrations"
       ]
+    },
+    {
+      "name": "verify",
+      "source": "./verify",
+      "description": "Gate to run before declaring a code change finished: reads the real diff, flags weakened tests (skips, removed asserts, lowered coverage, updated snapshots) and out-of-scope files, and reports the CI checks it observed. Done means gates observed, never assumed.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": [
+        "verification",
+        "ci",
+        "pull-request",
+        "tests",
+        "review",
+        "quality"
+      ]
+    },
+    {
+      "name": "agente-cliente",
+      "source": "./agente-cliente",
+      "description": "Configures the AI customer-service agent (WhatsApp, Instagram, web chat) for a new client business in Lazzo with the 4D method from Anthropic's AI Fluency course: delegation, product, process and performance descriptions, tests on real conversations, and diligence (failure modes, rollout, disclosure). Produces a client spec and loads it where the agent's configuration lives.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": [
+        "lazzo",
+        "customer-service",
+        "whatsapp",
+        "instagram",
+        "prompt",
+        "onboarding",
+        "4d"
+      ]
+    },
+    {
+      "name": "cursos",
+      "source": "./anthropic",
+      "description": "Index and reading rules for the Anthropic Academy course notes in this folder (Claude API, MCP, Claude Code, Cowork, AI fluency, LLM limits). Tells Claude which note and section to read before building with the Claude API, MCP, tool use, prompt caching, evals, agents or Claude Code hooks and plugins, and which facts to re-check against current docs.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": [
+        "anthropic",
+        "claude-api",
+        "mcp",
+        "claude-code",
+        "courses",
+        "notes",
+        "reference"
+      ]
     }
   ]
 }

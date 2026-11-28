@@ -1,6 +1,6 @@
 # Anthropic Academy
 
-Apuntes de los cursos de Anthropic Academy, usados como documentación de referencia.
+Apuntes de los cursos de Anthropic Academy, usados como documentación de referencia. Esta carpeta es también el plugin `cursos` (`skills/cursos/SKILL.md` indica qué apunte leer según el tema).
 
 | Curso | Estado | Apuntes |
 |---|---|---|

@@ -17,6 +17,9 @@ Claude Code plugins by [Koder SpA](https://koderspa.com).
 | [`board`](./board) | Infinite canvas at `localhost:7777` to see and drive every live session and terminal |
 | [`harness`](./harness) | Writes the Koder Engineering Standard docs (product, database, agent-ops) into your project, and the CI/CD pipeline with `/cicd` |
 | [`meta-tiktok`](./meta-tiktok) | Sets up the Meta and TikTok developer apps of a project and connects client accounts to them |
+| [`verify`](./verify) | Gate before calling a change done: reads the real diff, flags weakened tests and out-of-scope files, reports the CI checks it observed |
+| [`agente-cliente`](./agente-cliente) | Configures the AI customer-service agent of a new client business in Lazzo with the 4D method |
+| [`cursos`](./anthropic) | Index of the Anthropic Academy course notes (Claude API, MCP, Claude Code, Cowork) so Claude reads the right section before building |
 
 ```
 /plugin install statusline@koderspa
@@ -24,6 +27,9 @@ Claude Code plugins by [Koder SpA](https://koderspa.com).
 /plugin install board@koderspa
 /plugin install harness@koderspa
 /plugin install meta-tiktok@koderspa
+/plugin install verify@koderspa
+/plugin install agente-cliente@koderspa
+/plugin install cursos@koderspa
 ```
 
 Each plugin has its own README, its own version and its own uninstall. None
